@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Healthcare Integration Platform",
-    "description": "Phase 3: health, patients, FHIR and logs. Run the whole collection in order with the Local environment. Synthetic data only.",
+    "description": "Phase 4: health, patients, FHIR, HL7 v2 and logs. Run the whole collection in order with the Local environment. Synthetic data only.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -865,6 +865,354 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "logs"],
               "query": [{ "key": "source", "value": "FHIR" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HL7",
+      "item": [
+        {
+          "name": "1 Create patient A04",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('hl7Mrn', 'HL7' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AA', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AA|');",
+                  "  pm.expect(msa).to.include('MSG1001');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|MSG1001|P|2.5\rPID|1||{{hl7Mrn}}^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2 Duplicate A04 gives AE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AE', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AE|');",
+                  "  pm.expect(msa).to.include('MSG1001');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|MSG1001|P|2.5\rPID|1||{{hl7Mrn}}^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3 Update patient A08",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AA', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AA|');",
+                  "  pm.expect(msa).to.include('MSG1002');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212091500||ADT^A08|MSG1002|P|2.5\rPID|1||{{hl7Mrn}}^^^HOSP^MR||Lim^Mei||19900517|F\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4 Unknown A08 gives AE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AE', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AE|');",
+                  "  pm.expect(msa).to.include('MSG1003');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212091500||ADT^A08|MSG1003|P|2.5\rPID|1||MRN-NOT-FOUND-1^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5 Unsupported type gives AR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AR', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AR|');",
+                  "  pm.expect(msa).to.include('MSG1004');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ORM^O01|MSG1004|P|2.5\rPID|1||{{hl7Mrn}}^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6 Missing PID gives AR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and ACK AR', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const msa = pm.response.text().split(/\\r?\\n|\\r/).find(function (s) { return s.indexOf('MSA|') === 0; });",
+                  "  pm.expect(msa).to.include('|AR|');",
+                  "  pm.expect(msa).to.include('MSG1005');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212093000||ADT^A04|MSG1005|P|2.5\rPV1|1|O\r",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/hl7/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "hl7",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "7 HL7 log rows exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HL7 rows include success and error outcomes', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const rows = pm.response.json();",
+                  "  pm.expect(rows.length).to.be.above(0);",
+                  "  pm.expect(rows.every(function (r) { return r.source === 'HL7V2'; })).to.eql(true);",
+                  "  const actions = rows.map(function (r) { return r.action; });",
+                  "  pm.expect(actions).to.include('ADT_A04');",
+                  "  pm.expect(actions).to.include('ADT_A08');",
+                  "  pm.expect(actions).to.include('HL7_PARSE_ERROR');",
+                  "  const statuses = rows.map(function (r) { return r.status; });",
+                  "  pm.expect(statuses).to.include('SUCCESS');",
+                  "  pm.expect(statuses).to.include('ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs?source=HL7V2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "HL7V2"
+                }
+              ]
             }
           }
         }
