@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.6 Done, 4.1 learning note pending author
+Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), code complete, exit gate pending author learning note
 
 ## 1. Document index
 
@@ -235,6 +235,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 4.4 | | ADT handler: A04 creates through the patients service, A08 updates by MRN, date and sex conversion, duplicate A04 and unknown A08 give AE, unsupported types give AR; 9 handler tests, full suite 164 tests in 20 files | The handler looks up A08 by MRN and then updates by id; there is no visit table, so PV1-2 is for logging only | None |
 | 2026-12-12 | 4.5 | | `POST /api/hl7/messages` with text/plain parsing, AA/AE/AR ACK replies and one HL7V2 log row per message; added a raw patients service so HL7 does not reuse the FHIR logging wrapper; 8 route tests, full suite 172 tests in 21 files | A non-text body is treated as an empty message and gives AR; unexpected errors still use the standard 500 handler | None |
 | 2026-12-12 | 4.6 | | Negative route test for an empty body; 7-request Postman HL7 folder covering A04, duplicate, A08, unknown A08, unsupported type, missing PID and HL7 log rows; full suite 173 tests in 21 files; Newman ran 40 requests with 40 passing assertions | The HL7 folder uses a timestamped MRN and leaves synthetic rows in `hip_dev`; sub-phase 4.1 stays In progress until the author writes the Phase 4 learning note | None |
+| 2026-12-12 | 4 closeout | | Exit gate checked: FR-20 to FR-23 verified by parser, ACK, handler, route tests and Postman; `v0.4.0` changelog and traceability updated; 173 tests and Newman 40 of 40 pass | Phase 4 stays In progress and is not tagged until the author writes the Phase 4 learning note in `docs/06` (sub-phase 4.1) | None |
 
 ## 7. Approval log
 
