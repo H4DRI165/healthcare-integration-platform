@@ -6,6 +6,22 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 Nothing yet.
 
+## v0.2.0 - 2026-12-11
+
+Phase 2: backend and database.
+
+### Added
+- Express and TypeScript backend skeleton with strict ESLint and Prettier, and `GET /api/health` that also checks the database.
+- PostgreSQL connection through `pg`, required `DATABASE_URL`, a migration runner (`npm run migrate`) and migration 001 (patients, integration_logs).
+- Shared error types and error-handling middleware with the standard JSON error body and a safe 500.
+- Patients module (route, service, repository) with create, list, get, update and delete, and a unique MRN rule that returns 409.
+- Integration log writer and `GET /api/logs` with source, status and limit filters. Patient create, update and delete and unexpected errors are logged with source `API`.
+- Vitest and Supertest tests, including integration tests against the `hip_test` database, and the first Postman collection with a Local environment.
+
+### Changed
+- `docs/03-data-model-and-api.md`: log source `API` added, `limit` filter added, patient and log JSON shapes documented.
+- `docs/05-engineering-guide.md`: ESLint support packages added to the dependency list.
+
 ## v0.1.0 - 2026-12-11
 
 Phase 1: environment and project setup.

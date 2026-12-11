@@ -24,7 +24,7 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 
 | Requirement | Verified by | Result |
 |---|---|---|
-| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Pending |
+| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Passed in Phase 2 (FR-04: the block for patients with observations or studies is untested until Phase 3) |
 | FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Pending |
 | FR-20 to FR-23 | Parser and ACK unit tests; integration test on `/api/hl7/messages` | Pending |
 | FR-30 to FR-34 | DICOM parser unit tests with saved `dcmdump` output; upload integration test | Pending |
@@ -42,4 +42,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 
 | Date | Phase | Suite | Passed | Failed | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-11 | Phase 2 | Vitest unit and integration, Postman Health, Patients and Logs folders | <passed> tests in <files> files | 0 | Integration tests run against the `hip_test` database; Postman run all green |
