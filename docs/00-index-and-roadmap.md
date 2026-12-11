@@ -81,7 +81,7 @@ Goal: a running Express and TypeScript API with PostgreSQL and complete patient 
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | In progress | `GET /api/health` returns 200; lint and build pass |
+| 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Done | `GET /api/health` returns 200; lint and build pass |
 | 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | Not started | Tables exist; the health endpoint also checks the database |
 | 2.3 | Shared error types and error-handling middleware | Medium | Not started | Known errors return the standard JSON error body; unknown errors return a safe 500 |
 | 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | Not started | All patient endpoints work in Postman; duplicate MRN gives 409 |
@@ -215,6 +215,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 1.2 | | DCMTK 3.7.1 installed and on PATH; `dcmdump` and `dcmodify` run | None; `DCMTK_PATH` not needed on this machine | None |
 | 2026-12-11 | 1.3 | | Folder scaffold, `.gitignore`, `backend/.env.example` and README notice committed to `main`; Postman metadata folder removed from tracking | None | None |
 | 2026-12-11 | 1.4 | | 8 milestones, 2 labels and 28 issues (all Must and Should requirements) created and added to the project board | The first count check showed 1 because of a PowerShell JSON pipeline quirk; the real count is 28 | None |
+| 2026-12-11 | 2.1 | | Express and TypeScript skeleton, strict ESLint and Prettier, Vitest and Supertest installed early, `GET /api/health` returns 200 | None | None |
 
 ## 7. Approval log
 
