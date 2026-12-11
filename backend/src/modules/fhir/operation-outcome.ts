@@ -20,6 +20,7 @@ const ISSUE_CODES: Record<ErrorCode, IssueCode> = {
   VALIDATION_ERROR: "invalid",
   NOT_FOUND: "not-found",
   CONFLICT: "conflict",
+  UNPROCESSABLE_ENTITY: "processing",
   INTERNAL_ERROR: "exception",
 };
 

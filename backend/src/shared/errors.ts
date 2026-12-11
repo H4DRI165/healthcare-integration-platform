@@ -1,5 +1,9 @@
 export type ErrorCode =
-  "VALIDATION_ERROR" | "NOT_FOUND" | "CONFLICT" | "INTERNAL_ERROR";
+  | "VALIDATION_ERROR"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "UNPROCESSABLE_ENTITY"
+  | "INTERNAL_ERROR";
 
 // Base class for errors the application expects and can describe to a client.
 export class AppError extends Error {
@@ -36,5 +40,13 @@ export class NotFoundError extends AppError {
 export class ConflictError extends AppError {
   constructor(message: string) {
     super("CONFLICT", 409, message);
+  }
+}
+
+// The request is well formed but its content cannot be processed, for example
+// a file that DCMTK cannot read as DICOM (FR-34).
+export class UnprocessableError extends AppError {
+  constructor(message: string, details: unknown[] = []) {
+    super("UNPROCESSABLE_ENTITY", 422, message, details);
   }
 }
