@@ -1,0 +1,134 @@
+# Data Model, API and Integration Mapping
+
+Version 0.2 | 11 December 2026 | Status: Approved
+
+Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
+
+## 1. Data model
+
+PostgreSQL, four tables. Table and column names use snake_case. Schema changes are made with numbered SQL scripts kept in `backend/sql/`: migration 001 (patients, integration_logs) in Phase 2, migration 002 (observations) in Phase 3 and migration 003 (imaging_studies) in Phase 5.
+
+**patients**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | serial primary key | Used as the FHIR resource id |
+| mrn | text, unique, not null | Shared identifier across HL7, FHIR and DICOM |
+| family_name | text, not null | |
+| given_name | text, not null | |
+| birth_date | date, not null | |
+| gender | text, not null | Check constraint: male, female, other, unknown |
+| created_at | timestamptz | Default now() |
+| updated_at | timestamptz | Set on every update |
+
+**observations**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | serial primary key | |
+| patient_id | integer, not null | Foreign key to patients(id) |
+| status | text, not null | FHIR status such as final |
+| code | text, not null | For example a LOINC code |
+| code_system | text, not null | For example http://loinc.org |
+| display | text | Human-readable name |
+| value_number | numeric | Used for quantity values |
+| value_unit | text | |
+| value_text | text | Used for text values |
+| effective_at | timestamptz | When the measurement was taken |
+| created_at | timestamptz | Default now() |
+
+**imaging_studies**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | serial primary key | |
+| patient_id | integer, null | Foreign key to patients(id); null when unlinked |
+| dicom_patient_id | text | PatientID read from the file |
+| study_instance_uid | text, unique, not null | DICOM identifier for the study |
+| study_date | date | |
+| modality | text | For example CT, MR, CR |
+| study_description | text | |
+| file_name | text | Stored file name |
+| metadata | jsonb | Full set of extracted tags |
+| created_at | timestamptz | Default now() |
+
+**integration_logs**
+
+| Column | Type | Notes |
+|---|---|---|
+| id | serial primary key | |
+| source | text, not null | FHIR, HL7V2 or DICOM |
+| action | text, not null | For example PATIENT_CREATE, ADT_A04 |
+| status | text, not null | SUCCESS or ERROR |
+| patient_id | integer, null | Foreign key where known |
+| message | text | Short human-readable result |
+| raw_payload | text | The original message or resource, for debugging |
+| created_at | timestamptz | Default now() |
+
+Relationships: one patient has many observations and many imaging studies; a log record may reference one patient. Deleting a patient that has observations or studies is blocked.
+
+## 2. API specification
+
+Base URL in development: `http://localhost:3000`. All JSON unless stated. The Postman collection in `postman/` is the executable version of this table.
+
+| Method and path | Purpose | Success | Errors |
+|---|---|---|---|
+| GET `/api/health` | Server and database check | 200 | 500 |
+| GET `/api/patients` | List patients | 200 | |
+| POST `/api/patients` | Create patient | 201 | 400, 409 |
+| GET `/api/patients/{id}` | Get patient with observations and studies | 200 | 404 |
+| PUT `/api/patients/{id}` | Update patient | 200 | 400, 404, 409 |
+| DELETE `/api/patients/{id}` | Delete patient | 204 | 404, 409 |
+| POST `/fhir/Patient` | Create from FHIR Patient | 201 | 400 (OperationOutcome), 409 |
+| GET `/fhir/Patient/{id}` | Read FHIR Patient | 200 | 404 |
+| PUT `/fhir/Patient/{id}` | Update from FHIR Patient | 200 | 400, 404 |
+| GET `/fhir/Patient?family=&identifier=` | Search | 200 (Bundle) | |
+| POST `/fhir/Observation` | Create Observation | 201 | 400, 404 (unknown patient) |
+| GET `/fhir/Observation/{id}` | Read Observation | 200 | 404 |
+| GET `/fhir/Observation?patient={id}` | Search by patient | 200 (Bundle) | |
+| POST `/api/hl7/messages` | Send HL7 v2 text (content type text/plain) | 200 (ACK text) | ACK AE or AR in the body |
+| POST `/api/dicom/upload` | Upload DICOM file (multipart) | 201 | 400, 422 |
+| GET `/api/imaging-studies` | List studies | 200 | |
+| GET `/api/imaging-studies/{id}` | Study with metadata | 200 | 404 |
+| GET `/api/logs?source=&status=` | List log records, newest first | 200 | |
+
+Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }`. The HL7 endpoint returns 200 even for AE and AR because the outcome is carried by the ACK, which is how HL7 senders expect to receive it.
+
+## 3. Integration mapping
+
+### 3.1 HL7 v2 ADT to patient
+
+| HL7 field | Meaning | Maps to |
+|---|---|---|
+| MSH-9 | Message type and trigger (ADT^A04 or ADT^A08) | Decides create or update |
+| MSH-10 | Message control id | Echoed in the ACK (MSA-2) |
+| PID-3 | Patient identifier list; first component of the first repetition | patients.mrn |
+| PID-5 | Name; component 1 is family, component 2 is given | patients.family_name, given_name |
+| PID-7 | Date of birth, format YYYYMMDD | patients.birth_date |
+| PID-8 | Administrative sex: M, F, O, U | patients.gender: male, female, other, unknown |
+| PV1-2 | Patient class (for example I, O) | Stored in the log message only; the application has no visit table |
+
+Rules: ADT^A04 with an MRN that already exists returns ACK AE. ADT^A08 with an unknown MRN returns ACK AE. A message that is not ADT^A04 or ADT^A08, or that lacks MSH or PID, returns AR. Segments are separated by carriage return; the parser also accepts line feed so that sample files edited on Windows still work.
+
+### 3.2 FHIR validation rules (deliberately simple)
+
+**Patient** must have: `resourceType` equal to `Patient`; at least one `identifier` with a `value` (used as MRN); at least one `name` with `family` and at least one `given`; `gender` in male, female, other, unknown; `birthDate` as YYYY-MM-DD.
+
+**Observation** must have: `resourceType` equal to `Observation`; `status`; `code.coding[0]` with `system` and `code`; `subject.reference` in the form `Patient/{id}` that points to an existing patient; and either `valueQuantity` (value and unit) or `valueString`. `effectiveDateTime` is optional.
+
+These rules are a learning subset. They are not full FHIR profile validation (ADR-006).
+
+### 3.3 DICOM tags to imaging study
+
+| Tag | Name | Maps to |
+|---|---|---|
+| (0010,0020) | PatientID | imaging_studies.dicom_patient_id, used to find patients.mrn |
+| (0010,0010) | PatientName | metadata only |
+| (0010,0030) | PatientBirthDate | metadata only |
+| (0010,0040) | PatientSex | metadata only |
+| (0020,000D) | StudyInstanceUID | imaging_studies.study_instance_uid |
+| (0008,0020) | StudyDate | imaging_studies.study_date |
+| (0008,0060) | Modality | imaging_studies.modality |
+| (0008,1030) | StudyDescription | imaging_studies.study_description |
+
+All extracted tags are also stored in the `metadata` JSON column. Whether to read tags by parsing `dcmdump` text output or by using the DCMTK tool `dcm2json` is decided in sub-phase 5.3 (ADR-005).

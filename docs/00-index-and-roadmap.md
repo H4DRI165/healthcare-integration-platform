@@ -1,0 +1,225 @@
+# Documentation Index, Roadmap and Progress Tracker
+
+Version 0.2 | 11 December 2026 | Current phase: Phase 1 (Environment and project setup), sub-phase 1.1
+
+## 1. Document index
+
+| File | Contains |
+|---|---|
+| `00-index-and-roadmap.md` | This file: index, roadmap, risk register, progress log, approval log |
+| `01-charter-and-prd.md` | Charter, requirements, end-to-end scenario, glossary |
+| `02-architecture.md` | System context, modules, flows, ADRs, security notes |
+| `03-data-model-and-api.md` | Tables, endpoints, field mappings |
+| `04-test-plan.md` | Test levels, traceability matrix, results |
+| `05-engineering-guide.md` | SDLC process, environment, Git workflow, conventions, dependencies, definition of done |
+| `06-learning-notes.md` | What was learned about each standard |
+| `CHANGELOG.md` | One entry per tagged release |
+
+The root `README.md` is separate. It is a stub in Phase 1 and written in full in Phase 8.
+
+## 2. How to use this tracker
+
+**Status values.** Not started, In progress, Blocked, Done.
+
+**Difficulty values.** Easy (follow instructions, little new theory), Medium (new concept plus some debugging), Hard (new concept, unfamiliar tooling and likely troubleshooting).
+
+**Effort estimates.** Hours are rough estimates for one part-time learner who is new to healthcare standards. They are corrected with actuals in the progress log.
+
+**Rules.**
+
+1. A phase starts only after the author writes approval, for example "start Phase 2".
+2. Sub-phases are done in order unless a note says otherwise.
+3. A sub-phase is Done only when its "done when" condition is true and the definition of done in `05-engineering-guide.md` is met.
+4. When a phase finishes, the author reviews its exit gate, approves, and the phase is tagged in Git.
+5. If a sub-phase turns out to be harder than rated, change the rating and note it in the progress log. Do not skip it.
+
+In GitHub the same information is kept as a Project board (one card per sub-phase) and a Milestone per phase.
+
+## 3. Milestone overview
+
+| Phase | Milestone | Difficulty | Sub-phases | Estimated hours | Git tag | Status |
+|---|---|---|---|---|---|---|
+| 0 | Planning and documentation | Easy | 4 | 4 to 8 | none | Done |
+| 1 | Environment and project setup | Easy | 4 | 3 to 6 | `v0.1.0` | In progress |
+| 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Not started |
+| 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Not started |
+| 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Not started |
+| 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Not started |
+| 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
+| 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
+| 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
+
+Total estimate: about 83 to 134 hours. Order of phases 3, 4 and 5 is approved as FHIR, then HL7 v2, then DICOM.
+
+## 4. Detailed milestones
+
+### Phase 0: Planning and documentation (Done)
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 0.1 | Project summary written | Easy | Done | Summary exists |
+| 0.2 | Documentation set written and reviewed | Easy | Done | Reviewed by the author |
+| 0.3 | Roadmap and tracker written | Easy | Done | Reviewed by the author |
+| 0.4 | Final sign-off and docs split | Easy | Done | Approved on 11 December 2026 |
+
+### Phase 1: Environment and project setup
+
+Goal: a working toolchain and an empty but well-organized repository. Requirements covered: NFR-01, NFR-08 (groundwork). Documents updated: `05-engineering-guide.md`, README stub. Main risk: R-02.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 1.1 | Install and verify Node.js LTS, npm, Git, PostgreSQL, VS Code, Postman | Easy | In progress | `node -v`, `npm -v`, `git --version` and `psql --version` print versions; a test database can be created |
+| 1.2 | Install DCMTK and add it to PATH | Medium | Not started | `dcmdump --version` runs in a new terminal; `DCMTK_PATH` approach noted |
+| 1.3 | Create the repository and folder scaffold (author creates the GitHub repo) | Easy | Not started | Repo cloned; folders, `.gitignore`, `.env.example`, README stub and `docs/` committed to `main` |
+| 1.4 | Set up tracking: GitHub Issues per requirement, Milestones, Project board | Easy | Not started | Issues exist for all Must and Should requirements and are on the board |
+
+Exit gate: all four sub-phases Done, versions recorded in `05-engineering-guide.md`, tag `v0.1.0`.
+
+### Phase 2: Backend and database
+
+Goal: a running Express and TypeScript API with PostgreSQL and complete patient CRUD. Requirements covered: FR-01 to FR-05, FR-40, FR-41 (writer and reader), NFR-05, NFR-07, NFR-08.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Not started | `GET /api/health` returns 200; lint and build pass |
+| 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | Not started | Tables exist; the health endpoint also checks the database |
+| 2.3 | Shared error types and error-handling middleware | Medium | Not started | Known errors return the standard JSON error body; unknown errors return a safe 500 |
+| 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | Not started | All patient endpoints work in Postman; duplicate MRN gives 409 |
+| 2.5 | Integration log writer and `GET /api/logs` with filters | Easy | Not started | Patient operations write log rows; the log endpoint filters by source and status |
+| 2.6 | Test setup (Vitest, Supertest, test database) and first Postman collection | Medium | Not started | Integration tests for patients pass; Postman Patients folder passes |
+
+Exit gate: FR-01 to FR-05 verified by tests; tag `v0.2.0`.
+
+### Phase 3: HL7 FHIR integration
+
+Goal: Patient and Observation resources can be created, read and updated through FHIR-style endpoints. Requirements covered: FR-10 to FR-16.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 3.1 | Learn FHIR basics; write sample Patient and Observation JSON | Easy | Not started | Sample files in `samples/fhir/`; learning note written |
+| 3.2 | Patient validator and converter | Medium | Not started | Unit tests pass for valid and invalid resources |
+| 3.3 | `POST`, `GET`, `PUT /fhir/Patient` with OperationOutcome errors and Location header | Medium | Not started | FR-10 to FR-12, FR-16 pass |
+| 3.4 | Patient search by family name and identifier, returned as a Bundle | Medium | Not started | FR-13 passes (Should) |
+| 3.5 | Migration 002 (observations); Observation validator and converter | Medium | Not started | Unit tests pass; table exists |
+| 3.6 | `POST`, `GET /fhir/Observation` and search by patient | Medium | Not started | FR-14 and FR-15 pass; unknown patient gives 404 |
+| 3.7 | Logging on all FHIR paths, Postman FHIR folder, test review | Easy | Not started | Every FHIR operation writes a log row; Postman FHIR folder passes |
+
+Exit gate: FR-10 to FR-16 verified; tag `v0.3.0`.
+
+### Phase 4: HL7 v2 integration
+
+Goal: ADT^A04 and ADT^A08 messages create and update patients, and the sender receives an ACK. Requirements covered: FR-20 to FR-23. MLLP (FR-24) is not in this phase.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 4.1 | Learn HL7 v2 structure; write sample messages | Easy | Not started | Valid and invalid samples in `samples/hl7/`; learning note written |
+| 4.2 | Hand-written parser for MSH, PID and PV1 | Medium | Not started | Unit tests pass, including a message with line feeds instead of carriage returns |
+| 4.3 | ACK builder (AA, AE, AR) | Easy | Not started | Unit tests confirm correct MSA fields and echoed control id |
+| 4.4 | ADT handler: A04 creates, A08 updates, through the patients service | Medium | Not started | Duplicate A04 gives AE; A08 for an unknown MRN gives AE |
+| 4.5 | `POST /api/hl7/messages` endpoint with logging | Easy | Not started | Postman sends text and receives an ACK; every message is logged |
+| 4.6 | Negative tests and Postman HL7 folder | Medium | Not started | Unparseable and unsupported messages give AR; folder passes |
+
+Exit gate: FR-20 to FR-23 verified; tag `v0.4.0`.
+
+### Phase 5: DICOM and DCMTK integration
+
+Goal: upload a DICOM file, read its metadata with DCMTK, store it and link it to a patient. Hard, because it involves unfamiliar tools, external programs and Windows path issues. Requirements covered: FR-30 to FR-34. Main risks: R-02, R-03, R-04.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 5.1 | Learn DICOM basics; obtain public sample files; inspect with `dcmdump` | Medium | Not started | Author can explain tags, study, series and instance; sample files in `samples/dicom/` |
+| 5.2 | Check the files for real patient data, set a synthetic PatientID with `dcmodify` | Medium | Not started | Samples contain only synthetic patient data and a PatientID matching a test MRN |
+| 5.3 | Decide ADR-005 output format (`dcmdump` text or `dcm2json`) after trying both | Medium | Not started | Decision recorded with reasons |
+| 5.4 | DCMTK runner using `execFile`: timeout, error handling, missing-tool message | Hard | Not started | A unit-tested runner returns output or a clear error; no shell is used |
+| 5.5 | Tag parser with saved-output fixtures | Hard | Not started | Tests pass for every tag in `03-data-model-and-api.md` section 3.3 and for missing tags |
+| 5.6 | Migration 003 (imaging_studies), study service, MRN linking | Medium | Not started | A matching MRN links the study; no match stores it unlinked and flagged |
+| 5.7 | Upload endpoint (multer, size limit, `DICM` check, temp file handling), list and get endpoints, logging | Hard | Not started | FR-30 to FR-34 pass; invalid files give a clear 400 or 422 |
+
+Exit gate: FR-30 to FR-34 verified; tag `v0.5.0`.
+
+### Phase 6: End-to-end integration
+
+Goal: the full scenario in `01-charter-and-prd.md` section 2.7 runs from a clean database. Requirements covered: FR-40, FR-41 completeness, the end-to-end scenario.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 6.1 | Write the scenario as a numbered manual checklist and a Postman folder | Easy | Not started | Checklist and folder exist |
+| 6.2 | Run the scenario from a clean database and fix gaps | Medium | Not started | Steps 1 to 6 pass |
+| 6.3 | Audit logging: every success and failure path writes a log row | Medium | Not started | A table of paths against log rows shows no gaps |
+| 6.4 | Error-path review, including the duplicate MRN case in step 7 | Medium | Not started | Step 7 gives AE and a logged error |
+| 6.5 | Update the architecture flow diagrams and the traceability matrix | Easy | Not started | Documents match the working system |
+
+Exit gate: scenario passes end to end; tag `v0.6.0`.
+
+### Phase 7: Frontend dashboard
+
+Goal: a simple React dashboard that exposes the working backend. Requirements covered: FR-50 to FR-54.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 7.1 | Vite, React, TypeScript scaffold, router and API client; CORS configured | Easy | Not started | An empty page loads and calls the health endpoint |
+| 7.2 | Patient list with create and edit forms | Medium | Not started | FR-50 works against the real API with error messages shown |
+| 7.3 | Patient detail page with observations and studies | Medium | Not started | FR-51 shows linked data |
+| 7.4 | Imaging studies page with DICOM upload and metadata view | Medium | Not started | FR-52 works; upload errors are readable |
+| 7.5 | Integration log page with filters | Easy | Not started | FR-53 filters by source and status |
+| 7.6 | HL7 message send page showing the ACK | Easy | Not started | FR-54 (Should) works |
+| 7.7 | Loading and error states, smoke checklist, screenshots | Easy | Not started | Smoke checklist passes; screenshots saved for the README |
+
+Exit gate: FR-50 to FR-54 verified; tag `v0.7.0`.
+
+### Phase 8: Testing, documentation and release
+
+Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02, NFR-06, NFR-07, success criteria 1 to 4.
+
+| ID | Sub-phase | Difficulty | Status | Done when |
+|---|---|---|---|---|
+| 8.1 | Coverage and lint pass; add missing tests | Medium | Not started | Parsers and validators at 80 percent or more; lint clean |
+| 8.2 | Export and tidy the Postman collection and environment | Easy | Not started | Files saved in `postman/` and run with no manual edits |
+| 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Not started | No document describes something that no longer exists |
+| 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Not started | README is complete |
+| 8.5 | Finish learning notes and write a short portfolio summary | Easy | Not started | Notes cover FHIR, HL7 v2, DICOM and integration |
+| 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Not started | Setup works in 30 minutes or less (NFR-02) |
+| 8.7 | Tag `v1.0.0`, update the changelog, tidy the GitHub repository | Easy | Not started | Release tag exists; Issues and board closed out |
+
+Exit gate: all success criteria in `01-charter-and-prd.md` are met.
+
+### After 1.0 (optional)
+
+| ID | Item | Difficulty | Requirement |
+|---|---|---|---|
+| X.1 | Receive HL7 v2 over MLLP on a TCP port | Hard | FR-24 |
+| X.2 | Receive DICOM using `storescp` | Hard | FR-35 |
+
+## 5. Risk register
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R-01 | Scope grows beyond a learning project | Medium | High | Non-goals list, Could items after 1.0, ADR for every addition |
+| R-02 | DCMTK installation or PATH problems on Windows | Medium | Medium | Verify in Phase 1; `DCMTK_PATH` configuration; documented install steps |
+| R-03 | DICOM sample files contain real patient data | Low | High | Use only known public test sets; inspect with `dcmdump`; anonymize with `dcmodify` |
+| R-04 | Parsing `dcmdump` text is fragile | Medium | Medium | Save sample outputs as test fixtures; evaluate `dcm2json` (ADR-005) |
+| R-05 | HL7 v2 variations break the hand-written parser | Medium | Low | Support only the documented messages; return AR for anything else |
+| R-06 | Frustration from three standards at once | Medium | Medium | Strict phase gating; one standard at a time; working increments |
+| R-07 | Loss of work or environment | Low | Medium | Frequent commits and pushes; `.env.example` and README setup steps |
+| R-08 | Misleading claims about compliance in the portfolio | Low | Medium | README states plainly that the project is educational and not compliant with any regulation |
+
+## 6. Progress log
+
+One row is added at the end of each working session. Record hours spent, what was finished, what blocked progress, and any change to estimates.
+
+| Date | Phase and sub-phase | Hours | Done | Blockers and notes | Rating or estimate changes |
+|---|---|---|---|---|---|
+| 2026-12-10 | 0.1 to 0.3 | | Summary, documentation and tracker drafted | | None |
+| 2026-12-11 | 0.4 | | Plan approved, docs split into files | | None |
+| 2026-12-11 | 1.1 | | Started | | |
+
+## 7. Approval log
+
+| Date | Decision | Status |
+|---|---|---|
+| 2026-12-10 | Scope (Must, Should, Could split) | Approved |
+| 2026-12-10 | ADR-001 to ADR-012, including Vitest, Supertest, `tsx` and `tsc` | Approved |
+| 2026-12-10 | Phase order for 3, 4 and 5: FHIR, then HL7 v2, then DICOM | Approved |
+| 2026-12-10 | Repository name: Healthcare Integration Platform (GitHub name `healthcare-integration-platform`), created by the author in sub-phase 1.3 | Approved |
+| 2026-12-11 | Split of the documentation into the files in section 1 | Approved |
+| 2026-12-11 | Phase 0 sign-off and start of Phase 1 | Approved |

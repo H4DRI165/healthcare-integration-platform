@@ -1,0 +1,45 @@
+# Test Plan and Traceability
+
+Version 0.2 | 11 December 2026 | Status: Approved (results are added as phases complete)
+
+Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
+
+## 1. Test levels
+
+| Level | Scope | Tool |
+|---|---|---|
+| Unit | HL7 parser, ACK builder, FHIR validator and converters, DICOM output parser | Vitest |
+| Integration | Express routes against a test PostgreSQL database | Vitest and Supertest |
+| API manual and regression | Full request collection, including the end-to-end scenario | Postman collection with tests |
+| Frontend smoke | Each page loads and shows data | Manual checklist; optional component tests |
+| End-to-end scenario | The scenario in `01-charter-and-prd.md` section 2.7, run manually from a clean database | Checklist in `docs/` |
+
+## 2. Test data
+
+Hand-written HL7 messages (valid and invalid), FHIR JSON examples (valid and invalid) and two or three public DICOM files adjusted with `dcmodify`. All data is synthetic.
+
+## 3. Traceability
+
+Each requirement is linked to a test. The Result column is filled in as phases complete.
+
+| Requirement | Verified by | Result |
+|---|---|---|
+| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Pending |
+| FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Pending |
+| FR-20 to FR-23 | Parser and ACK unit tests; integration test on `/api/hl7/messages` | Pending |
+| FR-30 to FR-34 | DICOM parser unit tests with saved `dcmdump` output; upload integration test | Pending |
+| FR-40, FR-41 | Integration tests checking that each operation writes a log | Pending |
+| FR-50 to FR-54 | Frontend smoke checklist | Pending |
+| NFR-02 | Clean-clone test following the README | Pending |
+| NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
+| End-to-end scenario | End-to-end checklist | Pending |
+
+## 4. Entry and exit rules
+
+A phase's tests are written alongside the code. A phase is complete only when its tests pass and its exit gate in `00-index-and-roadmap.md` is met.
+
+## 5. Test results log
+
+| Date | Phase | Suite | Passed | Failed | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
