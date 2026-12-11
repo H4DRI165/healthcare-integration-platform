@@ -16,7 +16,8 @@ function isGender(value: unknown): value is Gender {
 }
 
 // True only for a real calendar date written as YYYY-MM-DD.
-function isRealDate(text: string): boolean {
+// Shared with the FHIR validator, which accepts the same format.
+export function isRealDate(text: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
     return false;
   }
