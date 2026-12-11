@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Healthcare Integration Platform",
-    "description": "Phase 2: health, patients and logs. Run the whole collection in order with the Local environment. Synthetic data only.",
+    "description": "Phase 3: health, patients, FHIR and logs. Run the whole collection in order with the Local environment. Synthetic data only.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -457,6 +457,420 @@
       ]
     },
     {
+      "name": "FHIR",
+      "item": [
+        {
+          "name": "1 Create FHIR Patient",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('fhirMrn', 'FHIR' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201, Location and FHIR Patient', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(/^\\/fhir\\/Patient\\/\\d+$/);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('Patient');",
+                  "  pm.expect(body.id).to.be.a('string');",
+                  "  pm.expect(body.identifier[0].value).to.eql(pm.collectionVariables.get('fhirMrn'));",
+                  "  pm.collectionVariables.set('fhirPatientId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceType\":\"Patient\",\"identifier\":[{\"system\":\"http://hospital.example.org/mrn\",\"value\":\"{{fhirMrn}}\"}],\"name\":[{\"family\":\"Tan\",\"given\":[\"Mei\"]}],\"gender\":\"female\",\"birthDate\":\"1990-05-17\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient"]
+            }
+          }
+        },
+        {
+          "name": "2 Read FHIR Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and the same patient', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('fhirPatientId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient/{{fhirPatientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient", "{{fhirPatientId}}"]
+            }
+          }
+        },
+        {
+          "name": "3 Update FHIR Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the new family name', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().name[0].family).to.eql('Lim');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceType\":\"Patient\",\"identifier\":[{\"value\":\"{{fhirMrn}}\"}],\"name\":[{\"family\":\"Lim\",\"given\":[\"Mei\"]}],\"gender\":\"female\",\"birthDate\":\"1990-05-17\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient/{{fhirPatientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient", "{{fhirPatientId}}"]
+            }
+          }
+        },
+        {
+          "name": "4 Search by family",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Bundle containing the patient', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('Bundle');",
+                  "  pm.expect(body.total).to.be.at.least(1);",
+                  "  const ids = body.entry.map(function (e) { return e.resource.id; });",
+                  "  pm.expect(ids).to.include(pm.collectionVariables.get('fhirPatientId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient?family=Lim",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient"],
+              "query": [{ "key": "family", "value": "Lim" }]
+            }
+          }
+        },
+        {
+          "name": "5 Search by identifier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Bundle with exactly one match', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.total).to.eql(1);",
+                  "  pm.expect(body.entry[0].resource.id).to.eql(pm.collectionVariables.get('fhirPatientId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient?identifier={{fhirMrn}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient"],
+              "query": [{ "key": "identifier", "value": "{{fhirMrn}}" }]
+            }
+          }
+        },
+        {
+          "name": "6 Search with no match",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 empty Bundle', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.total).to.eql(0);",
+                  "  pm.expect(body.entry).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient?family=Nobody",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient"],
+              "query": [{ "key": "family", "value": "Nobody" }]
+            }
+          }
+        },
+        {
+          "name": "7 Invalid FHIR Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 OperationOutcome naming gender', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('OperationOutcome');",
+                  "  pm.expect(body.issue[0].code).to.eql('invalid');",
+                  "  pm.expect(body.issue.map(function (i) { return i.expression[0]; })).to.include('gender');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceType\":\"Patient\",\"identifier\":[{\"value\":\"{{fhirMrn}}X\"}],\"name\":[{\"family\":\"Tan\",\"given\":[\"Mei\"]}],\"gender\":\"x\",\"birthDate\":\"1990-05-17\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Patient",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Patient"]
+            }
+          }
+        },
+        {
+          "name": "8 Create Observation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 and a linked Observation', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.headers.get('Location')).to.match(/^\\/fhir\\/Observation\\/\\d+$/);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('Observation');",
+                  "  pm.expect(body.subject.reference).to.eql('Patient/' + pm.collectionVariables.get('fhirPatientId'));",
+                  "  pm.collectionVariables.set('observationId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceType\":\"Observation\",\"status\":\"final\",\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"29463-7\",\"display\":\"Body weight\"}]},\"subject\":{\"reference\":\"Patient/{{fhirPatientId}}\"},\"effectiveDateTime\":\"2026-12-11T09:30:00Z\",\"valueQuantity\":{\"value\":68.5,\"unit\":\"kg\"}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Observation",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Observation"]
+            }
+          }
+        },
+        {
+          "name": "9 Read Observation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 and the same Observation', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('observationId'));",
+                  "  pm.expect(body.valueQuantity.value).to.eql(68.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Observation/{{observationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Observation", "{{observationId}}"]
+            }
+          }
+        },
+        {
+          "name": "10 Search Observations by patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Bundle with at least one Observation', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('Bundle');",
+                  "  pm.expect(body.total).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Observation?patient={{fhirPatientId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Observation"],
+              "query": [{ "key": "patient", "value": "{{fhirPatientId}}" }]
+            }
+          }
+        },
+        {
+          "name": "11 Observation for unknown patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 OperationOutcome', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('OperationOutcome');",
+                  "  pm.expect(body.issue[0].code).to.eql('not-found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceType\":\"Observation\",\"status\":\"final\",\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"29463-7\"}]},\"subject\":{\"reference\":\"Patient/2147483647\"},\"valueQuantity\":{\"value\":68.5,\"unit\":\"kg\"}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Observation",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Observation"]
+            }
+          }
+        },
+        {
+          "name": "12 Search Observations without patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 OperationOutcome naming patient', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.resourceType).to.eql('OperationOutcome');",
+                  "  pm.expect(body.issue[0].expression[0]).to.eql('patient');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fhir/Observation",
+              "host": ["{{baseUrl}}"],
+              "path": ["fhir", "Observation"]
+            }
+          }
+        },
+        {
+          "name": "13 FHIR log rows exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FHIR rows include the patient create', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const rows = pm.response.json();",
+                  "  pm.expect(rows.length).to.be.above(0);",
+                  "  pm.expect(rows.every(function (r) { return r.source === 'FHIR'; })).to.eql(true);",
+                  "  pm.expect(rows.map(function (r) { return r.action; })).to.include('FHIR_PATIENT_CREATE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logs?source=FHIR",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logs"],
+              "query": [{ "key": "source", "value": "FHIR" }]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Logs",
       "item": [
         {
@@ -467,13 +881,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200 and newest row is the last delete', function () {",
+                  "pm.test('200 and newest row first', function () {",
                   "  pm.response.to.have.status(200);",
                   "  const rows = pm.response.json();",
                   "  pm.expect(rows.length).to.be.above(0);",
-                  "  pm.expect(rows[0].source).to.eql('API');",
-                  "  pm.expect(rows[0].action).to.eql('PATIENT_DELETE');",
-                  "  pm.expect(rows[0].status).to.eql('SUCCESS');",
+                  "  for (let i = 1; i < rows.length; i += 1) {",
+                  "    pm.expect(rows[i - 1].id).to.be.at.least(rows[i].id);",
+                  "  }",
                   "});"
                 ]
               }
@@ -526,7 +940,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200 and only FHIR rows (none yet in Phase 2)', function () {",
+                  "pm.test('200 and only FHIR rows', function () {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().every(function (r) { return r.source === 'FHIR'; })).to.eql(true);",
                   "});"
