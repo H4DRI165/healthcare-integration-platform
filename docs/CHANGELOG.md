@@ -6,6 +6,24 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 Nothing yet.
 
+## v0.4.0 - 2026-12-12
+
+Phase 4: HL7 v2 integration.
+
+### Added
+- HL7 v2 module with a hand-written parser for MSH, PID and PV1, an ACK builder for AA, AE and AR, and an ADT handler for ADT^A04 create and ADT^A08 update.
+- `POST /api/hl7/messages` accepting plain text and returning an ACK with HTTP 200, plus one `HL7V2` log row per message.
+- Synthetic ADT^A04, ADT^A08 and invalid samples in `samples/hl7/`.
+- A 7-request Postman HL7 folder covering create, duplicate, update, unknown MRN, unsupported type, missing PID and log rows.
+
+### Changed
+- `AppServices` gained `patientsRaw` so the HL7 module logs its own rows instead of reusing the FHIR logging wrapper.
+- `docs/03` records the HL7 log actions (`ADT_A04`, `ADT_A08`, `HL7_PARSE_ERROR`) and the one-row-per-message rule.
+- `docs/04` records FR-20 to FR-23 as passed and Phase 4 test results.
+
+### Fixed
+- ACK text strips pipe, component, repetition and line-break separators so MSA-3 stays well formed.
+
 ## v0.3.0 - 2026-12-11
 
 Phase 3: HL7 FHIR integration.
