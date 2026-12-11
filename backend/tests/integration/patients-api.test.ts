@@ -43,6 +43,7 @@ function buildApp(): Express {
   return createApp(config, pool, {
     patients: withLogging(core, logs),
     patientsCore: withFhirPatientLogging(core, logs),
+    patientsRaw: core,
     observations: withFhirObservationLogging(observations, logs),
     logs,
   });
