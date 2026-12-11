@@ -1,0 +1,40 @@
+export type ErrorCode =
+  "VALIDATION_ERROR" | "NOT_FOUND" | "CONFLICT" | "INTERNAL_ERROR";
+
+// Base class for errors the application expects and can describe to a client.
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  readonly status: number;
+  readonly details: unknown[];
+
+  constructor(
+    code: ErrorCode,
+    status: number,
+    message: string,
+    details: unknown[] = [],
+  ) {
+    super(message);
+    this.name = new.target.name;
+    this.code = code;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message: string, details: unknown[] = []) {
+    super("VALIDATION_ERROR", 400, message, details);
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message: string) {
+    super("NOT_FOUND", 404, message);
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string) {
+    super("CONFLICT", 409, message);
+  }
+}
