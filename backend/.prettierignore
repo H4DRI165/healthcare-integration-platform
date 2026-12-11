@@ -1,3 +1,6 @@
 package-lock.json
 dist/
 coverage/
+
+# Saved DCMTK output: keep byte-identical to what dcm2json printed.
+tests/fixtures/
