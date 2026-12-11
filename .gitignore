@@ -23,6 +23,7 @@ backend/storage/
 backend/tmp/
 
 # Editor and OS files
+.postman/
 .idea/
 .DS_Store
 Thumbs.db
