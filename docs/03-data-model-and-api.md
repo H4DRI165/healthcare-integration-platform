@@ -94,6 +94,8 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 
 Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }`. The HL7 endpoint returns 200 even for AE and AR because the outcome is carried by the ACK, which is how HL7 senders expect to receive it.
 
+**Patient JSON shape on `/api/patients`.** Field names are camelCase: `id`, `mrn`, `familyName`, `givenName`, `birthDate` (YYYY-MM-DD), `gender`, `createdAt` and `updatedAt` (ISO 8601). POST and PUT accept the five editable fields (`mrn`, `familyName`, `givenName`, `birthDate`, `gender`), and PUT replaces all five. In Phase 2, `GET /api/patients/{id}` returns the patient fields only. Observations are added to this response in Phase 3 and imaging studies in Phase 5. An invalid id in the path (not a positive integer) returns 400.
+
 ## 3. Integration mapping
 
 ### 3.1 HL7 v2 ADT to patient
