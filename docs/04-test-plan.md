@@ -16,7 +16,7 @@ Part of the Healthcare Integration Platform documentation set. See `00-index-and
 
 ## 2. Test data
 
-Hand-written HL7 messages (valid and invalid), FHIR JSON examples (valid and invalid) and two or three public DICOM files adjusted with `dcmodify`. All data is synthetic.
+Hand-written HL7 messages (valid and invalid), FHIR JSON examples (valid and invalid) and two synthetic DICOM files adjusted with `dcmodify`. All data is synthetic.
 
 ## 3. Traceability
 
