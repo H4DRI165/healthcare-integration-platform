@@ -1,6 +1,6 @@
 # Data Model, API and Integration Mapping
 
-Version 0.2 | 11 December 2026 | Status: Approved
+Version 0.3 | 12 December 2026 | Status: Approved
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -76,7 +76,7 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | GET `/api/health` | Server and database check | 200 | 500 |
 | GET `/api/patients` | List patients | 200 | |
 | POST `/api/patients` | Create patient | 201 | 400, 409 |
-| GET `/api/patients/{id}` | Get patient with observations and studies | 200 | 404 |
+| GET `/api/patients/{id}` | Get patient | 200 | 404 |
 | PUT `/api/patients/{id}` | Update patient | 200 | 400, 404, 409 |
 | DELETE `/api/patients/{id}` | Delete patient | 204 | 404, 409 |
 | POST `/fhir/Patient` | Create from FHIR Patient | 201 | 400 (OperationOutcome), 409 |
@@ -98,9 +98,9 @@ Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "
 
 **FHIR Observation search (FR-15).** `GET /fhir/Observation?patient={id}` returns a searchset `Bundle` of that patient's observations. The `patient` parameter is required and must be a positive integer; a missing or repeated value returns a validation OperationOutcome and an unknown patient returns 404.
 
-**Patient JSON shape on `/api/patients`.** Field names are camelCase: `id`, `mrn`, `familyName`, `givenName`, `birthDate` (YYYY-MM-DD), `gender`, `createdAt` and `updatedAt` (ISO 8601). POST and PUT accept the five editable fields (`mrn`, `familyName`, `givenName`, `birthDate`, `gender`), and PUT replaces all five. In Phase 2, `GET /api/patients/{id}` returns the patient fields only. Observations are added to this response in Phase 3 and imaging studies in Phase 5. An invalid id in the path (not a positive integer) returns 400.
+**Patient JSON shape on `/api/patients`.** Field names are camelCase: `id`, `mrn`, `familyName`, `givenName`, `birthDate` (YYYY-MM-DD), `gender`, `createdAt` and `updatedAt` (ISO 8601). POST and PUT accept the five editable fields (`mrn`, `familyName`, `givenName`, `birthDate`, `gender`), and PUT replaces all five. `GET /api/patients/{id}` returns the patient fields only. Observations are read through `GET /fhir/Observation?patient={id}`; imaging studies are added in Phase 5. An invalid id in the path (not a positive integer) returns 400.
 
-**Log JSON shape on `/api/logs`.** Field names are camelCase: `id`, `source`, `action`, `status`, `patientId` (null when unknown), `message`, `rawPayload` and `createdAt`. The `source` and `status` filters are optional and not case-sensitive. An empty value means no filter. An unknown value returns 400. `limit` is optional (default 100, maximum 500). In Phase 2, log rows with source `API` are written for patient create, update and delete through `/api/patients` (actions `PATIENT_CREATE`, `PATIENT_UPDATE`, `PATIENT_DELETE`) and for unexpected server errors (action `UNEXPECTED_ERROR`). Reads, and requests rejected by input validation before they reach the service, are not logged. `patientId` is null for failed operations and for deletes, because the row is written after the patient is gone or when the patient is unknown.
+**Log JSON shape on `/api/logs`.** Field names are camelCase: `id`, `source`, `action`, `status`, `patientId` (null when unknown), `message`, `rawPayload` and `createdAt`. The `source` and `status` filters are optional and not case-sensitive. An empty value means no filter. An unknown value returns 400. `limit` is optional (default 100, maximum 500). In Phase 2, log rows with source `API` are written for patient create, update and delete through `/api/patients` (actions `PATIENT_CREATE`, `PATIENT_UPDATE`, `PATIENT_DELETE`) and for unexpected server errors (action `UNEXPECTED_ERROR`). Reads, and requests rejected by input validation before they reach the service, are not logged. The same applies to `/fhir`: a request rejected by FHIR validation before the service call is not logged. `patientId` is null for failed operations and for deletes, because the row is written after the patient is gone or when the patient is unknown.
 
 ## 3. Integration mapping
 

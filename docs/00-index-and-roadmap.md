@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.3 | 11 December 2026 | Current phase: Phase 3 (HL7 FHIR integration), all sub-phases Done, awaiting exit-gate approval
+Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.1 not started
 
 ## 1. Document index
 
@@ -42,7 +42,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 0 | Planning and documentation | Easy | 4 | 4 to 8 | none | Done |
 | 1 | Environment and project setup | Easy | 4 | 3 to 6 | `v0.1.0` | Done |
 | 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Done |
-| 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | In progress |
+| 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Done |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Not started |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Not started |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
@@ -227,6 +227,8 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 3.5 | | Migration 002 (observations table and patient index) applied to `hip_dev` and `hip_test`; FHIR Observation types, `parseFhirObservation` validator and `toFhirObservation` converter; quantity, text, effectiveDateTime and invalid-input tests | `value_number` comes back from pg as a string and is converted in the repository; error details reuse the same field issues as Patient | None |
 | 2026-12-11 | 3.6 | | Observations repository and service (patient existence checked through the patients service), `POST /fhir/Observation`, `GET /fhir/Observation/{id}` and `GET /fhir/Observation?patient=`, shared generic searchset Bundle, route and PostgreSQL tests; FR-04 delete block now tested with a real observation | `GET /fhir/Observation` without `patient` returns 400; a repeated parameter is rejected | None |
 | 2026-12-11 | 3.7 | | FHIR logging wrappers for patients and observations (one row per operation, source `FHIR`, patient id where known), 13-request Postman FHIR folder, tests reviewed; lint, typecheck and 139 tests pass; Newman run of the whole collection passed 33 of 33 assertions | Logs folder test 1 was order-dependent and had to check descending ids instead of the last API delete; route-level validation failures are not logged, as in Phase 2 | None |
+| 2026-12-12 | 2 closeout | | Audited Phase 2 against the code and tests; closed FR-01 to FR-05 and FR-41 with PR and test proof; moved FR-40 (#22) to Phase 6 because validation 400s are not logged and the HL7 v2 and DICOM paths do not exist yet | The Phase 2 milestone had been closed while all seven requirement issues were still open | None |
+| 2026-12-12 | 3 closeout | | Audited Phase 3 against the code and tests; added the Prettier line-ending setting, the `v0.3.0` changelog entry, the Phase 3 exit approval and the corrected patient response and FHIR logging text; lint, typecheck, 139 tests in 17 files and format check pass | `v0.3.0` was tagged before the changelog entry, so the entry is in a later commit and the tag does not contain it | None |
 
 ## 7. Approval log
 
@@ -242,3 +244,5 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | Start of Phase 2 | Approved |
 | 2026-12-11 | Phase 2 exit gate (tag `v0.2.0`) | Approved |
 | 2026-12-11 | Start of Phase 3 | Approved |
+| 2026-12-12 | Phase 3 exit gate (tag `v0.3.0`) | Approved |
+| 2026-12-12 | Start of Phase 4 | Approved |
