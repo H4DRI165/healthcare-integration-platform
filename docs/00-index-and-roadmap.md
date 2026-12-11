@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), sub-phase 2.1
+Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), sub-phase 2.2
 
 ## 1. Document index
 
@@ -82,7 +82,7 @@ Goal: a running Express and TypeScript API with PostgreSQL and complete patient 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
 | 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Done | `GET /api/health` returns 200; lint and build pass |
-| 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | Not started | Tables exist; the health endpoint also checks the database |
+| 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | In progress | Tables exist; the health endpoint also checks the database |
 | 2.3 | Shared error types and error-handling middleware | Medium | Not started | Known errors return the standard JSON error body; unknown errors return a safe 500 |
 | 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | Not started | All patient endpoints work in Postman; duplicate MRN gives 409 |
 | 2.5 | Integration log writer and `GET /api/logs` with filters | Easy | Not started | Patient operations write log rows; the log endpoint filters by source and status |

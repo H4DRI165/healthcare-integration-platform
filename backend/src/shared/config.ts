@@ -1,6 +1,7 @@
 export interface Config {
   port: number;
   corsOrigin: string;
+  databaseUrl: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -23,5 +24,6 @@ export function loadConfig(env: Env = process.env): Config {
     );
   }
   const corsOrigin = requireVar(env, "CORS_ORIGIN");
-  return { port, corsOrigin };
+  const databaseUrl = requireVar(env, "DATABASE_URL");
+  return { port, corsOrigin, databaseUrl };
 }
