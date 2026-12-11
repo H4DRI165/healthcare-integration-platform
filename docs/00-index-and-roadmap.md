@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), all sub-phases Done, awaiting exit-gate approval
+Version 0.3 | 11 December 2026 | Current phase: Phase 3 (HL7 FHIR integration), all sub-phases Done, awaiting exit-gate approval
 
 ## 1. Document index
 
@@ -42,7 +42,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 0 | Planning and documentation | Easy | 4 | 4 to 8 | none | Done |
 | 1 | Environment and project setup | Easy | 4 | 3 to 6 | `v0.1.0` | Done |
 | 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Done |
-| 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Not started |
+| 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | In progress |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Not started |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Not started |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
@@ -95,13 +95,13 @@ Goal: Patient and Observation resources can be created, read and updated through
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 3.1 | Learn FHIR basics; write sample Patient and Observation JSON | Easy | Not started | Sample files in `samples/fhir/`; learning note written |
-| 3.2 | Patient validator and converter | Medium | Not started | Unit tests pass for valid and invalid resources |
-| 3.3 | `POST`, `GET`, `PUT /fhir/Patient` with OperationOutcome errors and Location header | Medium | Not started | FR-10 to FR-12, FR-16 pass |
-| 3.4 | Patient search by family name and identifier, returned as a Bundle | Medium | Not started | FR-13 passes (Should) |
-| 3.5 | Migration 002 (observations); Observation validator and converter | Medium | Not started | Unit tests pass; table exists |
-| 3.6 | `POST`, `GET /fhir/Observation` and search by patient | Medium | Not started | FR-14 and FR-15 pass; unknown patient gives 404 |
-| 3.7 | Logging on all FHIR paths, Postman FHIR folder, test review | Easy | Not started | Every FHIR operation writes a log row; Postman FHIR folder passes |
+| 3.1 | Learn FHIR basics; write sample Patient and Observation JSON | Easy | Done | Sample files in `samples/fhir/`; learning note written |
+| 3.2 | Patient validator and converter | Medium | Done | Unit tests pass for valid and invalid resources |
+| 3.3 | `POST`, `GET`, `PUT /fhir/Patient` with OperationOutcome errors and Location header | Medium | Done | FR-10 to FR-12, FR-16 pass |
+| 3.4 | Patient search by family name and identifier, returned as a Bundle | Medium | Done | FR-13 passes (Should) |
+| 3.5 | Migration 002 (observations); Observation validator and converter | Medium | Done | Unit tests pass; table exists |
+| 3.6 | `POST`, `GET /fhir/Observation` and search by patient | Medium | Done | FR-14 and FR-15 pass; unknown patient gives 404 |
+| 3.7 | Logging on all FHIR paths, Postman FHIR folder, test review | Easy | Done | Every FHIR operation writes a log row; Postman FHIR folder passes |
 
 Exit gate: FR-10 to FR-16 verified; tag `v0.3.0`.
 
@@ -220,6 +220,13 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 2.4 | | Patients module (route, service, repository), five endpoints, input validation, tests with an in-memory repository; Postman run passed | SQL is verified only through Postman until 2.6; the delete block for patients with observations or studies cannot be tested until Phase 3 | None |
 | 2026-12-11 | 2.5 | | Integration log writer, `GET /api/logs` with source, status and limit filters, API logging of patient create, update and delete and of unexpected errors; Postman run passed | Log rows for failures and deletes have a null patient id because of the foreign key | None |
 | 2026-12-11 | 2.6 | | Test database `hip_test` with a guard against non-test databases, global migration setup, integration tests for the patients repository, logs repository and API over real SQL, first Postman collection and Local environment in `postman/` | The delete block for patients with observations or studies is still untested until Phase 3 | None |
+| 2026-12-11 | 3.1 | | FHIR basics learned; valid Patient, quantity Observation and text Observation samples written in `samples/fhir/`; Phase 3 learning note written | Gap noted: the rule for `subject.reference` needs the numeric patient id, not the MRN, so the sample uses `Patient/1` after a clean-database create | None |
+| 2026-12-11 | 3.2 | | FHIR Patient interfaces, `toFhirPatient` converter and `parseFhirPatient` validator with tests for valid, invalid and multiple-identifier/name input; the shared date check was exported from the patients validator | The validator collects all issues; turning them into an OperationOutcome is 3.3 | None |
+| 2026-12-11 | 3.3 | | `POST`, `GET` and `PUT /fhir/Patient` with 201 and Location, 404 on unknown id, OperationOutcome for every `/fhir` error (including malformed JSON and safe 500), shared `parsePatientId`, raw `patientsCore` service for integration modules, route tests | A FHIR PUT can return 409 on a duplicate MRN, so `docs/03` was corrected; Postman FHIR requests are still 3.7 | None |
+| 2026-12-11 | 3.4 | | Patient search repository and service, `GET /fhir/Patient?family=&identifier=` returning a searchset Bundle, case-insensitive exact family match, AND combination, repeated-parameter rejection; route and PostgreSQL tests | No filters returns every patient, which is safe for this local dataset | None |
+| 2026-12-11 | 3.5 | | Migration 002 (observations table and patient index) applied to `hip_dev` and `hip_test`; FHIR Observation types, `parseFhirObservation` validator and `toFhirObservation` converter; quantity, text, effectiveDateTime and invalid-input tests | `value_number` comes back from pg as a string and is converted in the repository; error details reuse the same field issues as Patient | None |
+| 2026-12-11 | 3.6 | | Observations repository and service (patient existence checked through the patients service), `POST /fhir/Observation`, `GET /fhir/Observation/{id}` and `GET /fhir/Observation?patient=`, shared generic searchset Bundle, route and PostgreSQL tests; FR-04 delete block now tested with a real observation | `GET /fhir/Observation` without `patient` returns 400; a repeated parameter is rejected | None |
+| 2026-12-11 | 3.7 | | FHIR logging wrappers for patients and observations (one row per operation, source `FHIR`, patient id where known), 13-request Postman FHIR folder, tests reviewed; lint, typecheck and 139 tests pass; Newman run of the whole collection passed 33 of 33 assertions | Logs folder test 1 was order-dependent and had to check descending ids instead of the last API delete; route-level validation failures are not logged, as in Phase 2 | None |
 
 ## 7. Approval log
 
@@ -233,3 +240,5 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | Phase 0 sign-off and start of Phase 1 | Approved |
 | 2026-12-11 | Phase 1 exit gate (tag `v0.1.0`) | Approved |
 | 2026-12-11 | Start of Phase 2 | Approved |
+| 2026-12-11 | Phase 2 exit gate (tag `v0.2.0`) | Approved |
+| 2026-12-11 | Start of Phase 3 | Approved |

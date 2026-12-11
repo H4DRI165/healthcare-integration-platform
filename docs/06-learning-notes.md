@@ -1,6 +1,6 @@
 # Learning Notes
 
-Version 0.2 | 11 December 2026 | Status: Template (filled in as phases complete)
+Version 0.3 | 11 December 2026 | Status: In progress (Phase 3 started)
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -16,10 +16,25 @@ dcmdump --version
 
 ## Phase 3: HL7 FHIR
 
-- What a FHIR resource is, in my own words:
-- How a Patient resource differs from my database row:
-- What an OperationOutcome is for:
-- Mistakes I made and how I fixed them:
+- What a FHIR resource is, in my own words: a FHIR resource is one typed JSON
+  object that describes a single healthcare concept (a patient, an observation)
+  in a standard shape. The `resourceType` field names the type, and the same
+  shape is used in both directions: a client sends it and the server returns it.
+- How a Patient resource differs from my database row: the database row is flat
+  with snake_case columns and one MRN. A FHIR Patient nests data in arrays
+  (`identifier`, `name`), uses camelCase, and can carry several identifiers and
+  names. My project keeps only the first identifier value (the MRN), the first
+  name's family and given components, `gender` and `birthDate`; the rest is
+  ignored (ADR-006).
+- What an OperationOutcome is for: it is the FHIR resource used to report an
+  error. Instead of the project's standard error body, a failed `/fhir` request
+  returns an OperationOutcome with `resourceType`, `issue[].severity`,
+  `issue[].code` and a human-readable `diagnostics` text, plus HTTP 400.
+- Mistakes I made and how I fixed them: I first wrote `subject.reference` as
+  `Patient/MRN0001`. The rule in `03-data-model-and-api.md` wants the numeric
+  database id (`Patient/1`), because the MRN is only the lookup key from HL7 or
+  DICOM. I fixed the sample. I also had to remember that `name.given` is an
+  array and that `birthDate` must be the exact `YYYY-MM-DD` string.
 
 ## Phase 4: HL7 v2
 

@@ -81,7 +81,7 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | DELETE `/api/patients/{id}` | Delete patient | 204 | 404, 409 |
 | POST `/fhir/Patient` | Create from FHIR Patient | 201 | 400 (OperationOutcome), 409 |
 | GET `/fhir/Patient/{id}` | Read FHIR Patient | 200 | 404 |
-| PUT `/fhir/Patient/{id}` | Update from FHIR Patient | 200 | 400, 404 |
+| PUT `/fhir/Patient/{id}` | Update from FHIR Patient | 200 | 400, 404, 409 |
 | GET `/fhir/Patient?family=&identifier=` | Search | 200 (Bundle) | |
 | POST `/fhir/Observation` | Create Observation | 201 | 400, 404 (unknown patient) |
 | GET `/fhir/Observation/{id}` | Read Observation | 200 | 404 |
@@ -93,6 +93,10 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | GET `/api/logs?source=&status=&limit=` | List log records, newest first | 200 | 400 |
 
 Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }`. The HL7 endpoint returns 200 even for AE and AR because the outcome is carried by the ACK, which is how HL7 senders expect to receive it.
+
+**FHIR Patient search (FR-13).** `GET /fhir/Patient` returns a searchset `Bundle`. `family` matches `family_name` exactly but without case sensitivity; `identifier` matches `mrn` exactly. The two parameters combine with AND. No parameter means no filter, so every patient is returned. A repeated parameter returns a validation OperationOutcome.
+
+**FHIR Observation search (FR-15).** `GET /fhir/Observation?patient={id}` returns a searchset `Bundle` of that patient's observations. The `patient` parameter is required and must be a positive integer; a missing or repeated value returns a validation OperationOutcome and an unknown patient returns 404.
 
 **Patient JSON shape on `/api/patients`.** Field names are camelCase: `id`, `mrn`, `familyName`, `givenName`, `birthDate` (YYYY-MM-DD), `gender`, `createdAt` and `updatedAt` (ISO 8601). POST and PUT accept the five editable fields (`mrn`, `familyName`, `givenName`, `birthDate`, `gender`), and PUT replaces all five. In Phase 2, `GET /api/patients/{id}` returns the patient fields only. Observations are added to this response in Phase 3 and imaging studies in Phase 5. An invalid id in the path (not a positive integer) returns 400.
 
