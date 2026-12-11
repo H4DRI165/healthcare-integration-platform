@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.2 | 11 December 2026 | Current phase: Phase 1 (Environment and project setup), all sub-phases Done, awaiting exit-gate approval
+Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), sub-phase 2.1
 
 ## 1. Document index
 
@@ -41,7 +41,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 |---|---|---|---|---|---|---|
 | 0 | Planning and documentation | Easy | 4 | 4 to 8 | none | Done |
 | 1 | Environment and project setup | Easy | 4 | 3 to 6 | `v0.1.0` | Done |
-| 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Not started |
+| 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | In progress |
 | 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Not started |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Not started |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Not started |
@@ -81,7 +81,7 @@ Goal: a running Express and TypeScript API with PostgreSQL and complete patient 
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Not started | `GET /api/health` returns 200; lint and build pass |
+| 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Done | `GET /api/health` returns 200; lint and build pass |
 | 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | Not started | Tables exist; the health endpoint also checks the database |
 | 2.3 | Shared error types and error-handling middleware | Medium | Not started | Known errors return the standard JSON error body; unknown errors return a safe 500 |
 | 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | Not started | All patient endpoints work in Postman; duplicate MRN gives 409 |
@@ -215,6 +215,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 1.2 | | DCMTK 3.7.1 installed and on PATH; `dcmdump` and `dcmodify` run | None; `DCMTK_PATH` not needed on this machine | None |
 | 2026-12-11 | 1.3 | | Folder scaffold, `.gitignore`, `backend/.env.example` and README notice committed to `main`; Postman metadata folder removed from tracking | None | None |
 | 2026-12-11 | 1.4 | | 8 milestones, 2 labels and 28 issues (all Must and Should requirements) created and added to the project board | The first count check showed 1 because of a PowerShell JSON pipeline quirk; the real count is 28 | None |
+| 2026-12-11 | 2.1 | | Express and TypeScript skeleton, strict ESLint and Prettier, Vitest and Supertest installed early, `GET /api/health` returns 200 | None | None |
 
 ## 7. Approval log
 
@@ -226,3 +227,5 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-10 | Repository name: Healthcare Integration Platform (GitHub name `healthcare-integration-platform`), created by the author in sub-phase 1.3 | Approved |
 | 2026-12-11 | Split of the documentation into the files in section 1 | Approved |
 | 2026-12-11 | Phase 0 sign-off and start of Phase 1 | Approved |
+| 2026-12-11 | Phase 1 exit gate (tag `v0.1.0`) | Approved |
+| 2026-12-11 | Start of Phase 2 | Approved |
