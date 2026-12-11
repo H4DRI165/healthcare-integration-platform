@@ -60,6 +60,7 @@ export function withLogging(
 ): PatientsService {
   return {
     list: () => inner.list(),
+    search: (filter) => inner.search(filter),
     getById: (id) => inner.getById(id),
 
     create: (input) =>

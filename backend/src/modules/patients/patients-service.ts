@@ -1,11 +1,12 @@
 import { NotFoundError } from "../../shared/errors.js";
-import type { Patient, PatientInput } from "./patient.js";
+import type { Patient, PatientInput, PatientSearch } from "./patient.js";
 import type { PatientsRepository } from "./patients-repository.js";
 
 // The one place that creates and updates patients. The HL7, FHIR and DICOM
 // modules call this, so there is one rule set (docs/02, section 3).
 export interface PatientsService {
   list(): Promise<Patient[]>;
+  search(filter: PatientSearch): Promise<Patient[]>;
   getById(id: number): Promise<Patient>;
   create(input: PatientInput): Promise<Patient>;
   update(id: number, input: PatientInput): Promise<Patient>;
@@ -21,6 +22,8 @@ export function createPatientsService(
 ): PatientsService {
   return {
     list: () => repository.list(),
+
+    search: (filter) => repository.search(filter),
 
     async getById(id) {
       const patient = await repository.findById(id);

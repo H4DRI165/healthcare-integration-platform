@@ -16,3 +16,10 @@ export interface Patient extends PatientInput {
   createdAt: string; // ISO 8601
   updatedAt: string; // ISO 8601
 }
+
+// FHIR Patient search inputs (docs/03, section 2). Missing fields mean no
+// filter on that field.
+export interface PatientSearch {
+  family?: string;
+  identifier?: string;
+}
