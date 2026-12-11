@@ -2,6 +2,12 @@ import type { Express } from "express";
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
+import {
+  withFhirObservationLogging,
+  withFhirPatientLogging,
+} from "../../src/modules/fhir/logged-fhir-services.js";
+import { createObservationsRepository } from "../../src/modules/fhir/observations-repository.js";
+import { createObservationsService } from "../../src/modules/fhir/observations-service.js";
 import { createLogsRepository } from "../../src/modules/logs/logs-repository.js";
 import { createLogsService } from "../../src/modules/logs/logs-service.js";
 import { withLogging } from "../../src/modules/patients/logged-patients-service.js";
@@ -29,11 +35,17 @@ const valid = {
 // Same wiring as server.ts, with the real repositories and the test pool.
 function buildApp(): Express {
   const logs = createLogsService(createLogsRepository(pool));
-  const patients = withLogging(
-    createPatientsService(createPatientsRepository(pool)),
-    logs,
+  const core = createPatientsService(createPatientsRepository(pool));
+  const observations = createObservationsService(
+    core,
+    createObservationsRepository(pool),
   );
-  return createApp(config, pool, { patients, logs });
+  return createApp(config, pool, {
+    patients: withLogging(core, logs),
+    patientsCore: withFhirPatientLogging(core, logs),
+    observations: withFhirObservationLogging(observations, logs),
+    logs,
+  });
 }
 
 beforeEach(async () => {
@@ -85,6 +97,25 @@ describe("API over PostgreSQL", () => {
     const body: unknown = res.body;
     expect(res.status).toBe(409);
     expect(body).toMatchObject({ error: { code: "CONFLICT" } });
+  });
+
+  it("blocks deleting a patient that has observations (FR-04)", async () => {
+    const app = buildApp();
+    await request(app).post("/api/patients").send(valid);
+    const observation = await request(app)
+      .post("/fhir/Observation")
+      .send({
+        resourceType: "Observation",
+        status: "final",
+        code: { coding: [{ system: "http://loinc.org", code: "29463-7" }] },
+        subject: { reference: "Patient/1" },
+        valueQuantity: { value: 68.5, unit: "kg" },
+      });
+    expect(observation.status).toBe(201);
+
+    const res = await request(app).delete("/api/patients/1");
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ error: { code: "CONFLICT" } });
   });
 
   it("returns 409 when an update takes another patient's MRN", async () => {
