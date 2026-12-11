@@ -3,7 +3,6 @@ import type { PatientsRepository } from "../../src/modules/patients/patients-rep
 import { createPatientsService } from "../../src/modules/patients/patients-service.js";
 import type { PatientsService } from "../../src/modules/patients/patients-service.js";
 import { ConflictError } from "../../src/shared/errors.js";
-
 // In-memory stand-in for the SQL repository. It mimics the unique MRN rule.
 // Real SQL is tested against a test database in sub-phase 2.6.
 export function createFakePatientsRepository(): PatientsRepository {
@@ -21,6 +20,19 @@ export function createFakePatientsRepository(): PatientsRepository {
 
   return {
     list: () => Promise.resolve([...rows.values()]),
+
+    search: (filter) =>
+      Promise.resolve(
+        [...rows.values()].filter((patient) => {
+          const familyOk =
+            filter.family === undefined ||
+            patient.familyName.toLowerCase() === filter.family.toLowerCase();
+          const identifierOk =
+            filter.identifier === undefined ||
+            patient.mrn === filter.identifier;
+          return familyOk && identifierOk;
+        }),
+      ),
 
     findById: (id) => Promise.resolve(rows.get(id) ?? null),
 

@@ -1,5 +1,11 @@
 import "dotenv/config";
 import { createApp } from "./app.js";
+import {
+  withFhirObservationLogging,
+  withFhirPatientLogging,
+} from "./modules/fhir/logged-fhir-services.js";
+import { createObservationsRepository } from "./modules/fhir/observations-repository.js";
+import { createObservationsService } from "./modules/fhir/observations-service.js";
 import { createLogsRepository } from "./modules/logs/logs-repository.js";
 import { createLogsService } from "./modules/logs/logs-service.js";
 import { withLogging } from "./modules/patients/logged-patients-service.js";
@@ -13,8 +19,14 @@ const pool = createPool(config.databaseUrl);
 
 const logs = createLogsService(createLogsRepository(pool));
 const patientsService = createPatientsService(createPatientsRepository(pool));
+const observationsService = createObservationsService(
+  patientsService,
+  createObservationsRepository(pool),
+);
 const app = createApp(config, pool, {
   patients: withLogging(patientsService, logs),
+  patientsCore: withFhirPatientLogging(patientsService, logs),
+  observations: withFhirObservationLogging(observationsService, logs),
   logs,
 });
 

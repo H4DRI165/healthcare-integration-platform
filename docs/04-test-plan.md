@@ -24,11 +24,11 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 
 | Requirement | Verified by | Result |
 |---|---|---|
-| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Passed in Phase 2 (FR-04: the block for patients with observations or studies is untested until Phase 3) |
-| FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Pending |
+| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Passed in Phase 2; FR-04 (delete blocked by observations) verified in Phase 3 |
+| FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Passed in Phase 3 |
 | FR-20 to FR-23 | Parser and ACK unit tests; integration test on `/api/hl7/messages` | Pending |
 | FR-30 to FR-34 | DICOM parser unit tests with saved `dcmdump` output; upload integration test | Pending |
-| FR-40, FR-41 | Integration tests checking that each operation writes a log | Pending |
+| FR-40, FR-41 | Integration tests checking that each operation writes a log | FHIR paths passed in Phase 3; HL7 and DICOM pending |
 | FR-50 to FR-54 | Frontend smoke checklist | Pending |
 | NFR-02 | Clean-clone test following the README | Pending |
 | NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
@@ -43,3 +43,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | Date | Phase | Suite | Passed | Failed | Notes |
 |---|---|---|---|---|---|
 | 2026-12-11 | Phase 2 | Vitest unit and integration, Postman Health, Patients and Logs folders | <passed> tests in <files> files | 0 | Integration tests run against the `hip_test` database; Postman run all green |
+| 2026-12-11 | Phase 3 | Vitest unit and integration, Postman Health, Patients, FHIR and Logs folders | 139 tests in 17 files | 0 | Migration 002 applied to `hip_dev` and `hip_test`; Newman ran 33 requests with 33 passing assertions |

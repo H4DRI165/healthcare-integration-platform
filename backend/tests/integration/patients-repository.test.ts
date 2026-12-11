@@ -59,6 +59,33 @@ describe("patients repository (PostgreSQL)", () => {
     ]);
   });
 
+  it("searches by family name and identifier", async () => {
+    await repository.create(input);
+    await repository.create({
+      ...input,
+      mrn: "MRN0002",
+      familyName: "Lim",
+    });
+
+    const byFamily = await repository.search({ family: "tan" });
+    expect(byFamily.map((patient) => patient.mrn)).toEqual(["MRN0001"]);
+
+    const byIdentifier = await repository.search({ identifier: "MRN0002" });
+    expect(byIdentifier.map((patient) => patient.mrn)).toEqual(["MRN0002"]);
+
+    const both = await repository.search({
+      family: "Tan",
+      identifier: "MRN0002",
+    });
+    expect(both).toEqual([]);
+  });
+
+  it("returns every patient when the search has no filters", async () => {
+    await repository.create(input);
+    await repository.create({ ...input, mrn: "MRN0002" });
+    expect(await repository.search({})).toHaveLength(2);
+  });
+
   it("finds a patient by id and returns null when missing", async () => {
     const created = await repository.create(input);
     expect(await repository.findById(created.id)).toEqual(created);

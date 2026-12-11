@@ -1,0 +1,18 @@
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "48767-8",
+        "display": "Annotation note"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/1"
+  },
+  "effectiveDateTime": "2026-12-11T09:35:00Z",
+  "valueString": "Patient reports feeling well."
+}

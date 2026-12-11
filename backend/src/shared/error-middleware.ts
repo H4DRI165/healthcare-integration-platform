@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import type { LogsService } from "../modules/logs/logs-service.js";
-import { AppError, NotFoundError } from "./errors.js";
+import { toOperationOutcome } from "../modules/fhir/operation-outcome.js";
+import { AppError, NotFoundError, ValidationError } from "./errors.js";
 import type { ErrorCode } from "./errors.js";
 
 // Standard JSON error body (docs/03, section 2).
@@ -25,6 +26,12 @@ function isBodyParseError(error: unknown): boolean {
   );
 }
 
+// FHIR routes report errors as an OperationOutcome, not the standard body
+// (docs/02, section 6).
+function isFhirRequest(path: string): boolean {
+  return path === "/fhir" || path.startsWith("/fhir/");
+}
+
 // Mount after all routes: turns an unmatched request into a NotFoundError.
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(new NotFoundError(`Route not found: ${req.method} ${req.path}`));
@@ -42,14 +49,23 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
     if (error instanceof AppError) {
       res
         .status(error.status)
-        .json(toBody(error.code, error.message, error.details));
+        .json(
+          isFhirRequest(req.path)
+            ? toOperationOutcome(error)
+            : toBody(error.code, error.message, error.details),
+        );
       return;
     }
 
     if (isBodyParseError(error)) {
+      const invalidJson = new ValidationError("Request body is not valid JSON");
       res
         .status(400)
-        .json(toBody("VALIDATION_ERROR", "Request body is not valid JSON", []));
+        .json(
+          isFhirRequest(req.path)
+            ? toOperationOutcome(invalidJson)
+            : toBody("VALIDATION_ERROR", invalidJson.message, []),
+        );
       return;
     }
 
@@ -65,6 +81,17 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
       message: `Unexpected error on ${req.method} ${req.path}`,
       rawPayload: null,
     });
-    res.status(500).json(toBody("INTERNAL_ERROR", "Internal server error", []));
+    const internal: AppError = new AppError(
+      "INTERNAL_ERROR",
+      500,
+      "Internal server error",
+    );
+    res
+      .status(500)
+      .json(
+        isFhirRequest(req.path)
+          ? toOperationOutcome(internal)
+          : toBody("INTERNAL_ERROR", internal.message, []),
+      );
   };
 }

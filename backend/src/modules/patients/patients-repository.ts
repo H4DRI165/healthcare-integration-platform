@@ -5,11 +5,17 @@ import {
   UNIQUE_VIOLATION,
   hasPgCode,
 } from "../../shared/pg-errors.js";
-import type { Gender, Patient, PatientInput } from "./patient.js";
+import type {
+  Gender,
+  Patient,
+  PatientInput,
+  PatientSearch,
+} from "./patient.js";
 
 // SQL only. No business rules here (docs/02, section 3).
 export interface PatientsRepository {
   list(): Promise<Patient[]>;
+  search(filter: PatientSearch): Promise<Patient[]>;
   findById(id: number): Promise<Patient | null>;
   create(input: PatientInput): Promise<Patient>;
   update(id: number, input: PatientInput): Promise<Patient | null>;
@@ -64,6 +70,19 @@ export function createPatientsRepository(pool: Pool): PatientsRepository {
     async list() {
       const result = await pool.query<PatientRow>(
         `SELECT ${COLUMNS} FROM patients ORDER BY id`,
+      );
+      return result.rows.map(toPatient);
+    },
+
+    async search(filter) {
+      // Family is compared exactly but without case; the MRN is exact. A
+      // null parameter skips that filter.
+      const result = await pool.query<PatientRow>(
+        `SELECT ${COLUMNS} FROM patients
+         WHERE ($1::text IS NULL OR lower(family_name) = lower($1))
+           AND ($2::text IS NULL OR mrn = $2)
+         ORDER BY id`,
+        [filter.family ?? null, filter.identifier ?? null],
       );
       return result.rows.map(toPatient);
     },
