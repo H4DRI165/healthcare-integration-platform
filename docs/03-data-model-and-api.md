@@ -139,4 +139,4 @@ These rules are a learning subset. They are not full FHIR profile validation (AD
 | (0008,0060) | Modality | imaging_studies.modality |
 | (0008,1030) | StudyDescription | imaging_studies.study_description |
 
-All extracted tags are also stored in the `metadata` JSON column. Whether to read tags by parsing `dcmdump` text output or by using the DCMTK tool `dcm2json` is decided in sub-phase 5.3 (ADR-005).
+All extracted tags are also stored in the `metadata` JSON column, as one entry per tag holding the DCMTK element object (`vr` and `Value`). Tags are read from `dcm2json` output, not from `dcmdump` text (ADR-005), so a value containing `#`, `]` or `\` cannot break the parser. Only the tags in this table are extracted; the pixel data element is ignored.
