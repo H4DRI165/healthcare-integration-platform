@@ -40,12 +40,14 @@ Recorded versions (filled in during sub-phase 1.1 and 1.2):
 
 | Tool | Version | Date checked |
 |---|---|---|
-| Node.js | | |
-| npm | | |
-| Git | | |
-| PostgreSQL | | |
-| DCMTK | | |
-| Postman | | |
+| Node.js | v24.16.0 | 2026-12-11 |
+| npm | 11.5.2 | 2026-12-11 |
+| Git | 2.46.0.windows.1 | 2026-12-11 |
+| PostgreSQL | 19.0 | 2026-12-11 |
+| DCMTK | 3.7.1 (dcmdump and dcmodify, built 2026-10-15) | 2026-12-11 |
+| Postman | 12.33.4 | 2026-12-11 |
+
+DCMTK is found through the PATH on this machine, so the `DCMTK_PATH` environment variable is not needed here. The variable stays supported in the code for machines where DCMTK is not on the PATH (NFR-08).
 
 ## 3. Git workflow
 

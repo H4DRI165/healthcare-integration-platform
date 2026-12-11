@@ -10,6 +10,9 @@ Short personal notes on what was learned. Write them in your own words right aft
 
 - What I set up and what went wrong:
 - Commands worth remembering:
+node -v, npm -v, git --version, psql --version
+psql -U postgres -c "CREATE DATABASE hip_dev;"
+dcmdump --version
 
 ## Phase 3: HL7 FHIR
 

@@ -2,7 +2,7 @@
 
 A small full-stack learning project that shows how healthcare systems exchange patient information and medical images using HL7 v2, HL7 FHIR and DICOM (with DCMTK).
 
-> **Educational project.** Not for clinical use. Do not use real patient data. Not compliant with any healthcare regulation.
+> **Educational project.** Not for clinical use. Do not use real patient data. Not compliant with any healthcare regulation. The application has no authentication: run it only on your own machine and do not expose it to a network.
 
 ## Status
 
