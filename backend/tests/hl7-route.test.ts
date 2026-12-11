@@ -174,6 +174,14 @@ describe("POST /api/hl7/messages", () => {
     expect(msaFields(res.text)[1]).toBe("AA");
   });
 
+  it("returns ACK AR for an empty body", async () => {
+    const app = buildApp();
+    const res = await postMessage(app, "");
+
+    expect(msaFields(res.text)[1]).toBe("AR");
+    expect(msaFields(res.text)[3]).toContain("MSH");
+  });
+
   it("writes one log row for every message, success or failure", async () => {
     const app = buildApp();
     await postMessage(app, a04);
