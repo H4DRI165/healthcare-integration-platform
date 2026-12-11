@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), code complete, exit gate pending author learning note
+Version 0.5 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phase 5.1 not started
 
 ## 1. Document index
 
@@ -43,7 +43,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 1 | Environment and project setup | Easy | 4 | 3 to 6 | `v0.1.0` | Done |
 | 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Done |
 | 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Done |
-| 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | In progress |
+| 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Done |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Not started |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
@@ -111,7 +111,7 @@ Goal: ADT^A04 and ADT^A08 messages create and update patients, and the sender re
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 4.1 | Learn HL7 v2 structure; write sample messages | Easy | In progress | Valid and invalid samples in `samples/hl7/`; learning note written |
+| 4.1 | Learn HL7 v2 structure; write sample messages | Easy | Done | Valid and invalid samples in `samples/hl7/`; learning note written |
 | 4.2 | Hand-written parser for MSH, PID and PV1 | Medium | Done | Unit tests pass, including a message with line feeds instead of carriage returns |
 | 4.3 | ACK builder (AA, AE, AR) | Easy | Done | Unit tests confirm correct MSA fields and echoed control id |
 | 4.4 | ADT handler: A04 creates, A08 updates, through the patients service | Medium | Done | Duplicate A04 gives AE; A08 for an unknown MRN gives AE |
@@ -236,6 +236,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 4.5 | | `POST /api/hl7/messages` with text/plain parsing, AA/AE/AR ACK replies and one HL7V2 log row per message; added a raw patients service so HL7 does not reuse the FHIR logging wrapper; 8 route tests, full suite 172 tests in 21 files | A non-text body is treated as an empty message and gives AR; unexpected errors still use the standard 500 handler | None |
 | 2026-12-12 | 4.6 | | Negative route test for an empty body; 7-request Postman HL7 folder covering A04, duplicate, A08, unknown A08, unsupported type, missing PID and HL7 log rows; full suite 173 tests in 21 files; Newman ran 40 requests with 40 passing assertions | The HL7 folder uses a timestamped MRN and leaves synthetic rows in `hip_dev`; sub-phase 4.1 stays In progress until the author writes the Phase 4 learning note | None |
 | 2026-12-12 | 4 closeout | | Exit gate checked: FR-20 to FR-23 verified by parser, ACK, handler, route tests and Postman; `v0.4.0` changelog and traceability updated; 173 tests and Newman 40 of 40 pass | Phase 4 stays In progress and is not tagged until the author writes the Phase 4 learning note in `docs/06` (sub-phase 4.1) | None |
+| 2026-12-12 | 4 approval | | Author approved the Phase 4 exit gate and chose to defer the Phase 4 learning note to sub-phase 8.5; approval recorded, tag and issue closure follow | Exception: the `docs/06` Phase 4 section stays blank until 8.5, so 4.1 is Done by author decision rather than its written-note condition | None |
 
 ## 7. Approval log
 
@@ -253,3 +254,5 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | Start of Phase 3 | Approved |
 | 2026-12-12 | Phase 3 exit gate (tag `v0.3.0`) | Approved |
 | 2026-12-12 | Start of Phase 4 | Approved |
+| 2026-12-12 | Phase 4 exit gate (tag `v0.4.0`) | Approved |
+| 2026-12-12 | Start of Phase 5 | Approved |
