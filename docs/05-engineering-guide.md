@@ -1,6 +1,6 @@
 # Engineering Guide
 
-Version 0.2 | 11 December 2026 | Status: Approved
+Version 0.3 | 12 December 2026 | Status: Approved
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -55,7 +55,7 @@ GitHub Flow adapted for one person: `main` is always working; every task is done
 
 ## 4. Code conventions
 
-TypeScript strict mode. ESLint and Prettier with default rules. File names in kebab-case, functions and variables in camelCase, types in PascalCase, database objects in snake_case. Comments explain why, not what. No `any` unless commented.
+TypeScript strict mode. ESLint and Prettier, with `endOfLine: "auto"` in `backend/.prettierrc.json` so Windows CRLF files pass `format:check`. File names in kebab-case, functions and variables in camelCase, types in PascalCase, database objects in snake_case. Comments explain why, not what. No `any` unless commented.
 
 ## 5. Planned dependencies
 

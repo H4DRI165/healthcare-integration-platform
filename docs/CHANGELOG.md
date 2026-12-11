@@ -6,6 +6,27 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 Nothing yet.
 
+## v0.3.0 - 2026-12-11
+
+Phase 3: HL7 FHIR integration.
+
+### Added
+- FHIR Patient and Observation types, converters and validators under `backend/src/modules/fhir/`, with unit tests for valid, invalid and multi-value input.
+- `POST`, `GET` and `PUT /fhir/Patient` with 201 and Location, OperationOutcome errors, and a searchset Bundle from `GET /fhir/Patient?family=&identifier=`.
+- Migration 002 (observations table and patient index) and an observations repository and service.
+- `POST /fhir/Observation`, `GET /fhir/Observation/{id}` and `GET /fhir/Observation?patient={id}` with patient existence checks and Bundles.
+- FHIR logging wrappers that write one `FHIR` row per success or expected failure, and a 13-request Postman FHIR folder.
+
+### Changed
+- Shared positive-id parsing moved to `backend/src/shared/patient-id.ts`.
+- `docs/03` now documents FHIR Patient search, Observation search, the PUT 409 case and the observation validation rules.
+- `docs/04` records Phase 3 traceability and the 139-test result.
+- Known limitation recorded: FHIR requests rejected by route-level validation (HTTP 400) do not write a log row; FR-40 stays open as issue #22.
+
+### Fixed
+- `docs/03` now lists 409 for `PUT /fhir/Patient/{id}`.
+- `docs/03` no longer claims that `GET /api/patients/{id}` includes observations; the endpoint returns patient fields only.
+
 ## v0.2.0 - 2026-12-11
 
 Phase 2: backend and database.
