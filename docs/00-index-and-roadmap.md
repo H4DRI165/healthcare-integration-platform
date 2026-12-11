@@ -68,8 +68,8 @@ Goal: a working toolchain and an empty but well-organized repository. Requiremen
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 1.1 | Install and verify Node.js LTS, npm, Git, PostgreSQL, VS Code, Postman | Easy | In progress | `node -v`, `npm -v`, `git --version` and `psql --version` print versions; a test database can be created |
-| 1.2 | Install DCMTK and add it to PATH | Medium | Not started | `dcmdump --version` runs in a new terminal; `DCMTK_PATH` approach noted |
+| 1.1 | Install and verify Node.js LTS, npm, Git, PostgreSQL, VS Code, Postman | Easy | Done | `node -v`, `npm -v`, `git --version` and `psql --version` print versions; a test database can be created |
+| 1.2 | Install DCMTK and add it to PATH | Medium | Done | `dcmdump --version` runs in a new terminal; `DCMTK_PATH` approach noted |
 | 1.3 | Create the repository and folder scaffold (author creates the GitHub repo) | Easy | Not started | Repo cloned; folders, `.gitignore`, `.env.example`, README stub and `docs/` committed to `main` |
 | 1.4 | Set up tracking: GitHub Issues per requirement, Milestones, Project board | Easy | Not started | Issues exist for all Must and Should requirements and are on the board |
 
@@ -211,7 +211,8 @@ One row is added at the end of each working session. Record hours spent, what wa
 |---|---|---|---|---|---|
 | 2026-12-10 | 0.1 to 0.3 | | Summary, documentation and tracker drafted | | None |
 | 2026-12-11 | 0.4 | | Plan approved, docs split into files | | None |
-| 2026-12-11 | 1.1 | | Started | | |
+| 2026-12-11 | 1.1 | | Node, npm, Git, VS Code, PostgreSQL and Postman installed and verified; database `hip_dev` created | None | None |
+| 2026-12-11 | 1.2 | | DCMTK 3.7.1 installed and on PATH; `dcmdump` and `dcmodify` run | None; `DCMTK_PATH` not needed on this machine | None |
 
 ## 7. Approval log
 
