@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.9 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phases 5.1 to 5.5 done, 5.6 next
+Version 0.10 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phases 5.1 to 5.6 done, 5.7 next
 
 ## 1. Document index
 
@@ -131,7 +131,7 @@ Goal: upload a DICOM file, read its metadata with DCMTK, store it and link it to
 | 5.3 | Decide ADR-005 output format (`dcmdump` text or `dcm2json`) after trying both | Medium | Done | Decision recorded with reasons |
 | 5.4 | DCMTK runner using `execFile`: timeout, error handling, missing-tool message | Hard | Done | A unit-tested runner returns output or a clear error; no shell is used |
 | 5.5 | Tag parser with saved-output fixtures | Hard | Done | Tests pass for every tag in `03-data-model-and-api.md` section 3.3 and for missing tags |
-| 5.6 | Migration 003 (imaging_studies), study service, MRN linking | Medium | Not started | A matching MRN links the study; no match stores it unlinked and flagged |
+| 5.6 | Migration 003 (imaging_studies), study service, MRN linking | Medium | Done | A matching MRN links the study; no match stores it unlinked and flagged |
 | 5.7 | Upload endpoint (multer, size limit, `DICM` check, temp file handling), list and get endpoints, logging | Hard | Not started | FR-30 to FR-34 pass; invalid files give a clear 400 or 422 |
 
 Exit gate: FR-30 to FR-34 verified; tag `v0.5.0`.
@@ -242,6 +242,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 5.3 | | Both tools run on the samples and on a copy with StudyDescription `A#B]C\D`; `dcmdump` printed that value raw and unescapable while `dcm2json` returned a correct two-item `Value` array. ADR-005 amended: read `dcm2json`, size `maxBuffer` from `UPLOAD_MAX_MB`, extract only the eight mapped tags | The pixel data is base64 in the JSON, so a full 50 MB file produces a much larger output; the buffer derivation and tag filtering are the mitigation, and both are recorded in ADR-005 | None |
 | 2026-12-12 | 5.4 | | `dcmtk-runner` module: `dcm2json` through `execFile` with the file path as one argument, `DCMTK_PATH` support with a PATH fallback, 10 second timeout, and separate errors for missing tool, timeout, oversized output and non-zero exit; `maxBuffer` derived from `UPLOAD_MAX_MB` at 4/3 plus 1 MB. `Config` now reads `DCMTK_PATH`, `UPLOAD_MAX_MB`, `STORAGE_DIR` and `TMP_DIR` | Config gained four required variables, so nine existing test files needed the new fields; the real-`dcm2json` test needs DCMTK installed, which the project already requires (NFR-01) | None |
 | 2026-12-12 | 5.5 | | `dicom-tag-parser` maps the eight tags in `docs/03` section 3.3 to typed fields plus raw metadata; three saved `dcm2json` fixtures (CT, MR, and one with delimiters in StudyDescription); `UnprocessableError` (422) added for output that is not DICOM or lacks the Study Instance UID; 12 parser tests, full suite 198 tests in 23 files | dcm2json writes PN values as objects with an `Alphabetic` key and IS/DS values as JSON numbers, so the value reader handles both; a malformed DA becomes null while the raw value stays in metadata | None |
+| 2026-12-12 | 5.6 | | Migration 003 (`imaging_studies` with a UNIQUE Study Instance UID, an FK to patients and two indexes) applied to `hip_dev` and by the test setup to `hip_test`; imaging studies module (types, repository, service) links by MRN through a new `findByMrn` on the patients module and stores a null `patient_id` when nothing matches; duplicate Study Instance UID gives 409; 6 service tests and 5 PostgreSQL tests including the patient delete block, full suite 209 tests in 25 files | The unlinked flag is the null `patient_id`, so no extra column was added to the table in `docs/03`; a `dicom_patient_id` index was added because uploads look studies up by that value | None |
 
 ## 7. Approval log
 

@@ -69,6 +69,7 @@ export function withFhirPatientLogging(
 ): PatientsService {
   return {
     list: () => inner.list(),
+    findByMrn: (mrn) => inner.findByMrn(mrn),
     search: (filter) =>
       logged(
         logs,

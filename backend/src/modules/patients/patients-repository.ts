@@ -17,6 +17,8 @@ export interface PatientsRepository {
   list(): Promise<Patient[]>;
   search(filter: PatientSearch): Promise<Patient[]>;
   findById(id: number): Promise<Patient | null>;
+  // Used by HL7 (A08 by MRN) and DICOM (study linking by PatientID/MRN).
+  findByMrn(mrn: string): Promise<Patient | null>;
   create(input: PatientInput): Promise<Patient>;
   update(id: number, input: PatientInput): Promise<Patient | null>;
   delete(id: number): Promise<boolean>;
@@ -91,6 +93,15 @@ export function createPatientsRepository(pool: Pool): PatientsRepository {
       const result = await pool.query<PatientRow>(
         `SELECT ${COLUMNS} FROM patients WHERE id = $1`,
         [id],
+      );
+      const row = result.rows[0];
+      return row === undefined ? null : toPatient(row);
+    },
+
+    async findByMrn(mrn) {
+      const result = await pool.query<PatientRow>(
+        `SELECT ${COLUMNS} FROM patients WHERE mrn = $1`,
+        [mrn],
       );
       const row = result.rows[0];
       return row === undefined ? null : toPatient(row);

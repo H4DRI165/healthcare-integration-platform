@@ -27,7 +27,7 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 | FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Passed in Phase 2; FR-04 (delete blocked by observations) verified in Phase 3 |
 | FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Passed in Phase 3 |
 | FR-20 to FR-23 | Parser, ACK, handler and route tests; Postman folder HL7 | Passed in Phase 4 |
-| FR-30 to FR-34 | DICOM tag parser unit tests with saved `dcm2json` output; upload integration test | Pending. Parser tests pass from 5.5; the upload integration test comes in 5.7 |
+| FR-30 to FR-34 | DICOM tag parser unit tests with saved `dcm2json` output; upload integration test | Pending. Parser tests pass from 5.5 and the MRN linking tests pass from 5.6; the upload integration test comes in 5.7 |
 | FR-40, FR-41 | Integration tests checking that each operation writes a log | FR-41 passed in Phase 2. FR-40 partial: FHIR and HL7 v2 success and expected failures logged; validation 400s not logged; DICOM pending. Issue #22 stays open in Phase 6 |
 | FR-50 to FR-54 | Frontend smoke checklist | Pending |
 | NFR-02 | Clean-clone test following the README | Pending |

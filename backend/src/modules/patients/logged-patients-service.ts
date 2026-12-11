@@ -62,6 +62,7 @@ export function withLogging(
     list: () => inner.list(),
     search: (filter) => inner.search(filter),
     getById: (id) => inner.getById(id),
+    findByMrn: (mrn) => inner.findByMrn(mrn),
 
     create: (input) =>
       logged(
