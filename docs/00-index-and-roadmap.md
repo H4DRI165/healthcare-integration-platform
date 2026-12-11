@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), sub-phase 2.3
+Version 0.2 | 11 December 2026 | Current phase: Phase 2 (Backend and database), sub-phase 2.4
 
 ## 1. Document index
 
@@ -83,8 +83,8 @@ Goal: a running Express and TypeScript API with PostgreSQL and complete patient 
 |---|---|---|---|---|
 | 2.1 | Express and TypeScript skeleton, lint and format setup, health endpoint | Easy | Done | `GET /api/health` returns 200; lint and build pass |
 | 2.2 | PostgreSQL connection, environment config, migration 001 (patients, integration_logs) | Medium | Done | Tables exist; the health endpoint also checks the database |
-| 2.3 | Shared error types and error-handling middleware | Medium | In progress | Known errors return the standard JSON error body; unknown errors return a safe 500 |
-| 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | Not started | All patient endpoints work in Postman; duplicate MRN gives 409 |
+| 2.3 | Shared error types and error-handling middleware | Medium | Done | Known errors return the standard JSON error body; unknown errors return a safe 500 |
+| 2.4 | Patients module (route, service, repository): create, list, get, update, delete | Medium | In progress | All patient endpoints work in Postman; duplicate MRN gives 409 |
 | 2.5 | Integration log writer and `GET /api/logs` with filters | Easy | Not started | Patient operations write log rows; the log endpoint filters by source and status |
 | 2.6 | Test setup (Vitest, Supertest, test database) and first Postman collection | Medium | Not started | Integration tests for patients pass; Postman Patients folder passes |
 
@@ -217,6 +217,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 1.4 | | 8 milestones, 2 labels and 28 issues (all Must and Should requirements) created and added to the project board | The first count check showed 1 because of a PowerShell JSON pipeline quirk; the real count is 28 | None |
 | 2026-12-11 | 2.1 | | Express and TypeScript skeleton, strict ESLint and Prettier, Vitest and Supertest installed early, `GET /api/health` returns 200 | None | None |
 | 2026-12-11 | 2.2 | | PostgreSQL pool, required `DATABASE_URL`, migration runner (`npm run migrate`), migration 001 applied; health endpoint checks the database | None | None |
+| 2026-12-11 | 2.3 | | Shared error types, not-found and error-handling middleware, standard JSON error body, safe 500 | Writing unexpected errors to the integration log is deferred to 2.5, because the log writer does not exist yet | None |
 
 ## 7. Approval log
 

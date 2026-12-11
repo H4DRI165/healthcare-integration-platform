@@ -14,6 +14,7 @@ import {
 } from "../src/shared/errors.js";
 import type { Config } from "../src/shared/config.js";
 import type { Db } from "../src/shared/database.js";
+import { createTestPatientsService } from "./helpers/fake-patients-repository.js";
 
 const config: Config = {
   port: 3000,
@@ -103,7 +104,9 @@ describe("error middleware", () => {
 
 describe("error handling in the real app", () => {
   it("returns the standard 404 body for an unknown route", async () => {
-    const res = await request(createApp(config, okDb)).get("/api/nope");
+    const res = await request(
+      createApp(config, okDb, createTestPatientsService()),
+    ).get("/api/nope");
     const body: unknown = res.body;
     expect(res.status).toBe(404);
     expect(body).toEqual({
@@ -116,7 +119,9 @@ describe("error handling in the real app", () => {
   });
 
   it("returns 400 for a malformed JSON body", async () => {
-    const res = await request(createApp(config, okDb))
+    const res = await request(
+      createApp(config, okDb, createTestPatientsService()),
+    )
       .post("/api/anything")
       .set("Content-Type", "application/json")
       .send("{bad");
