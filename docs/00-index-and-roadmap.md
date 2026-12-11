@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.1 not started
+Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.1 samples written, learning note pending author
 
 ## 1. Document index
 
@@ -111,7 +111,7 @@ Goal: ADT^A04 and ADT^A08 messages create and update patients, and the sender re
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 4.1 | Learn HL7 v2 structure; write sample messages | Easy | Not started | Valid and invalid samples in `samples/hl7/`; learning note written |
+| 4.1 | Learn HL7 v2 structure; write sample messages | Easy | In progress | Valid and invalid samples in `samples/hl7/`; learning note written |
 | 4.2 | Hand-written parser for MSH, PID and PV1 | Medium | Not started | Unit tests pass, including a message with line feeds instead of carriage returns |
 | 4.3 | ACK builder (AA, AE, AR) | Easy | Not started | Unit tests confirm correct MSA fields and echoed control id |
 | 4.4 | ADT handler: A04 creates, A08 updates, through the patients service | Medium | Not started | Duplicate A04 gives AE; A08 for an unknown MRN gives AE |
@@ -229,6 +229,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-11 | 3.7 | | FHIR logging wrappers for patients and observations (one row per operation, source `FHIR`, patient id where known), 13-request Postman FHIR folder, tests reviewed; lint, typecheck and 139 tests pass; Newman run of the whole collection passed 33 of 33 assertions | Logs folder test 1 was order-dependent and had to check descending ids instead of the last API delete; route-level validation failures are not logged, as in Phase 2 | None |
 | 2026-12-12 | 2 closeout | | Audited Phase 2 against the code and tests; closed FR-01 to FR-05 and FR-41 with PR and test proof; moved FR-40 (#22) to Phase 6 because validation 400s are not logged and the HL7 v2 and DICOM paths do not exist yet | The Phase 2 milestone had been closed while all seven requirement issues were still open | None |
 | 2026-12-12 | 3 closeout | | Audited Phase 3 against the code and tests; added the Prettier line-ending setting, the `v0.3.0` changelog entry, the Phase 3 exit approval and the corrected patient response and FHIR logging text; lint, typecheck, 139 tests in 17 files and format check pass | `v0.3.0` was tagged before the changelog entry, so the entry is in a later commit and the tag does not contain it | None |
+| 2026-12-12 | 4.1 | | Valid ADT^A04 and ADT^A08 messages and invalid missing-PID and unsupported-type samples written in `samples/hl7/`; learning note left for the author | Sub-phase stays In progress until the author writes the Phase 4 learning note | None |
 
 ## 7. Approval log
 
