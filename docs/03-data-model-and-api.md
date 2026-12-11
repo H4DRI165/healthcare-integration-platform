@@ -140,3 +140,5 @@ These rules are a learning subset. They are not full FHIR profile validation (AD
 | (0008,1030) | StudyDescription | imaging_studies.study_description |
 
 All extracted tags are also stored in the `metadata` JSON column, as one entry per tag holding the DCMTK element object (`vr` and `Value`). Tags are read from `dcm2json` output, not from `dcmdump` text (ADR-005), so a value containing `#`, `]` or `\` cannot break the parser. Only the tags in this table are extracted; the pixel data element is ignored.
+
+Linking rule (FR-32). The DICOM PatientID is matched against `patients.mrn` through the patients service. On a match the study is stored with that `patient_id`. On no match, or when the file has no PatientID, the study is still stored, with `patient_id` null; that null is the unlinked flag. A repeated Study Instance UID returns 409.

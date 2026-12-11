@@ -8,6 +8,7 @@ export interface PatientsService {
   list(): Promise<Patient[]>;
   search(filter: PatientSearch): Promise<Patient[]>;
   getById(id: number): Promise<Patient>;
+  findByMrn(mrn: string): Promise<Patient | null>;
   create(input: PatientInput): Promise<Patient>;
   update(id: number, input: PatientInput): Promise<Patient>;
   delete(id: number): Promise<void>;
@@ -24,6 +25,8 @@ export function createPatientsService(
     list: () => repository.list(),
 
     search: (filter) => repository.search(filter),
+
+    findByMrn: (mrn) => repository.findByMrn(mrn),
 
     async getById(id) {
       const patient = await repository.findById(id);

@@ -39,6 +39,6 @@ export function createTestPool(): Pool {
 // Empties every data table and restarts ids at 1. schema_migrations stays.
 export async function resetTables(pool: Pool): Promise<void> {
   await pool.query(
-    "TRUNCATE patients, observations, integration_logs RESTART IDENTITY CASCADE",
+    "TRUNCATE patients, observations, imaging_studies, integration_logs RESTART IDENTITY CASCADE",
   );
 }

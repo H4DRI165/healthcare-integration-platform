@@ -36,6 +36,11 @@ export function createFakePatientsRepository(): PatientsRepository {
 
     findById: (id) => Promise.resolve(rows.get(id) ?? null),
 
+    findByMrn: (mrn) =>
+      Promise.resolve(
+        [...rows.values()].find((patient) => patient.mrn === mrn) ?? null,
+      ),
+
     create: (input) => {
       if (mrnTaken(input.mrn)) {
         return Promise.reject(new ConflictError("MRN already exists"));
