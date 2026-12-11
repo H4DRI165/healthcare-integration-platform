@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.4 Done, 4.1 learning note pending author
+Version 0.4 | 12 December 2026 | Current phase: Phase 4 (HL7 v2 integration), sub-phase 4.5 Done, 4.1 learning note pending author
 
 ## 1. Document index
 
@@ -115,7 +115,7 @@ Goal: ADT^A04 and ADT^A08 messages create and update patients, and the sender re
 | 4.2 | Hand-written parser for MSH, PID and PV1 | Medium | Done | Unit tests pass, including a message with line feeds instead of carriage returns |
 | 4.3 | ACK builder (AA, AE, AR) | Easy | Done | Unit tests confirm correct MSA fields and echoed control id |
 | 4.4 | ADT handler: A04 creates, A08 updates, through the patients service | Medium | Done | Duplicate A04 gives AE; A08 for an unknown MRN gives AE |
-| 4.5 | `POST /api/hl7/messages` endpoint with logging | Easy | Not started | Postman sends text and receives an ACK; every message is logged |
+| 4.5 | `POST /api/hl7/messages` endpoint with logging | Easy | Done | Postman sends text and receives an ACK; every message is logged |
 | 4.6 | Negative tests and Postman HL7 folder | Medium | Not started | Unparseable and unsupported messages give AR; folder passes |
 
 Exit gate: FR-20 to FR-23 verified; tag `v0.4.0`.
@@ -233,6 +233,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 4.2 | | Hand-written parser for MSH, PID and PV1, accepting CR, LF and CRLF; raw PID-7 and PID-8 values kept for the handler; 10 parser tests, full suite 149 tests in 18 files | The parser is structural only, so value errors become ACK AE in the handler, not AR | None |
 | 2026-12-12 | 4.3 | | ACK builder for AA, AE and AR with echoed MSA-2 control id, trigger event in MSH-9, timestamped ACK id and separator cleanup; 6 ACK tests, full suite 155 tests in 19 files | ACK control ids use a process-local counter; uniqueness across restarts is not required for this local project | None |
 | 2026-12-12 | 4.4 | | ADT handler: A04 creates through the patients service, A08 updates by MRN, date and sex conversion, duplicate A04 and unknown A08 give AE, unsupported types give AR; 9 handler tests, full suite 164 tests in 20 files | The handler looks up A08 by MRN and then updates by id; there is no visit table, so PV1-2 is for logging only | None |
+| 2026-12-12 | 4.5 | | `POST /api/hl7/messages` with text/plain parsing, AA/AE/AR ACK replies and one HL7V2 log row per message; added a raw patients service so HL7 does not reuse the FHIR logging wrapper; 8 route tests, full suite 172 tests in 21 files | A non-text body is treated as an empty message and gives AR; unexpected errors still use the standard 500 handler | None |
 
 ## 7. Approval log
 

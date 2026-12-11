@@ -21,6 +21,7 @@ export function createTestServices(): AppServices {
   return {
     patients: withLogging(core, logs),
     patientsCore: withFhirPatientLogging(core, logs),
+    patientsRaw: core,
     observations: withFhirObservationLogging(
       createTestObservationsService(core),
       logs,

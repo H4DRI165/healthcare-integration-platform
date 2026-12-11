@@ -5,6 +5,7 @@ import { createLogsRouter } from "./modules/logs/logs-route.js";
 import type { LogsService } from "./modules/logs/logs-service.js";
 import { createFhirRouter } from "./modules/fhir/fhir-route.js";
 import type { ObservationsService } from "./modules/fhir/observations-service.js";
+import { createHl7Router } from "./modules/hl7v2/hl7-route.js";
 import { createPatientsRouter } from "./modules/patients/patients-route.js";
 import type { PatientsService } from "./modules/patients/patients-service.js";
 import type { Config } from "./shared/config.js";
@@ -18,8 +19,10 @@ import { createHealthRouter } from "./shared/health-route.js";
 export interface AppServices {
   // The REST API gets the logging version of the patients service.
   patients: PatientsService;
-  // Integration modules write their own log rows, so they get the raw service.
+  // FHIR routes get the FHIR logging wrapper.
   patientsCore: PatientsService;
+  // The HL7 module also logs itself and must not reuse the FHIR wrapper.
+  patientsRaw: PatientsService;
   observations: ObservationsService;
   logs: LogsService;
 }
@@ -38,6 +41,10 @@ export function createApp(
   app.use("/api", createHealthRouter(db));
   app.use("/api/patients", createPatientsRouter(services.patients));
   app.use("/api/logs", createLogsRouter(services.logs));
+  app.use(
+    "/api/hl7",
+    createHl7Router({ patients: services.patientsRaw, logs: services.logs }),
+  );
   app.use(
     "/fhir",
     createFhirRouter(services.patientsCore, services.observations),
