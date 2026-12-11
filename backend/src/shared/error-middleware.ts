@@ -1,0 +1,62 @@
+import type { ErrorRequestHandler, RequestHandler } from "express";
+import { AppError, NotFoundError } from "./errors.js";
+import type { ErrorCode } from "./errors.js";
+
+// Standard JSON error body (docs/03, section 2).
+export interface ErrorBody {
+  error: { code: ErrorCode; message: string; details: unknown[] };
+}
+
+function toBody(
+  code: ErrorCode,
+  message: string,
+  details: unknown[],
+): ErrorBody {
+  return { error: { code, message, details } };
+}
+
+// express.json() throws a SyntaxError with this type for malformed JSON.
+function isBodyParseError(error: unknown): boolean {
+  return (
+    error instanceof SyntaxError &&
+    "type" in error &&
+    error.type === "entity.parse.failed"
+  );
+}
+
+// Mount after all routes: turns an unmatched request into a NotFoundError.
+export const notFoundHandler: RequestHandler = (req, _res, next) => {
+  next(new NotFoundError(`Route not found: ${req.method} ${req.path}`));
+};
+
+// Mount last. Express recognizes an error handler by its four arguments.
+export const errorHandler: ErrorRequestHandler = (
+  error: unknown,
+  _req,
+  res,
+  next,
+) => {
+  // Headers already sent: Express must close the connection itself.
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error instanceof AppError) {
+    res
+      .status(error.status)
+      .json(toBody(error.code, error.message, error.details));
+    return;
+  }
+
+  if (isBodyParseError(error)) {
+    res
+      .status(400)
+      .json(toBody("VALIDATION_ERROR", "Request body is not valid JSON", []));
+    return;
+  }
+
+  // Unknown error: log everything, tell the client nothing internal.
+  console.error("Unexpected error:", error);
+  res.status(500).json(toBody("INTERNAL_ERROR", "Internal server error", []));
+};
