@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.6 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phases 5.1 and 5.2 done, 5.3 next
+Version 0.7 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phases 5.1 to 5.3 done, 5.4 next
 
 ## 1. Document index
 
@@ -128,7 +128,7 @@ Goal: upload a DICOM file, read its metadata with DCMTK, store it and link it to
 |---|---|---|---|---|
 | 5.1 | Learn DICOM basics; obtain public sample files; inspect with `dcmdump` | Medium | Done | Author can explain tags, study, series and instance; sample files in `samples/dicom/` |
 | 5.2 | Check the files for real patient data, set a synthetic PatientID with `dcmodify` | Medium | Done | Samples contain only synthetic patient data and a PatientID matching a test MRN |
-| 5.3 | Decide ADR-005 output format (`dcmdump` text or `dcm2json`) after trying both | Medium | Not started | Decision recorded with reasons |
+| 5.3 | Decide ADR-005 output format (`dcmdump` text or `dcm2json`) after trying both | Medium | Done | Decision recorded with reasons |
 | 5.4 | DCMTK runner using `execFile`: timeout, error handling, missing-tool message | Hard | Not started | A unit-tested runner returns output or a clear error; no shell is used |
 | 5.5 | Tag parser with saved-output fixtures | Hard | Not started | Tests pass for every tag in `03-data-model-and-api.md` section 3.3 and for missing tags |
 | 5.6 | Migration 003 (imaging_studies), study service, MRN linking | Medium | Not started | A matching MRN links the study; no match stores it unlinked and flagged |
@@ -239,6 +239,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 4 approval | | Author approved the Phase 4 exit gate and chose to defer the Phase 4 learning note to sub-phase 8.5; approval recorded, tag and issue closure follow | Exception: the `docs/06` Phase 4 section stays blank until 8.5, so 4.1 is Done by author decision rather than its written-note condition | None |
 | 2026-12-12 | 5.1 | | Two DICOM files in `samples/dicom/` (CT head and MR brain) inspected with `dcmdump` and `dcm2json`; both are valid file-format files with the `DICM` marker at byte 128 and all eight tags required by `docs/03` section 3.3 | The files are hand-built synthetic samples rather than downloads from a public test set, which removes the real-patient-data risk in R-03 but differs from the "public sample files" wording in `docs/02`; the Phase 5 learning note is deferred to 8.5 like Phase 4 | None |
 | 2026-12-12 | 5.2 | | `dcmodify` set PatientID to `MRN0001` (CT) and `MRN0002` (MR) matching the end-to-end scenario MRNs; PatientName stays `SYNTHETIC^PATIENT`; all eight tags and the `DICM` marker re-checked after the change | `MRN0002` has no patient row yet, so that file is the unlinked-study case for 5.6 | None |
+| 2026-12-12 | 5.3 | | Both tools run on the samples and on a copy with StudyDescription `A#B]C\D`; `dcmdump` printed that value raw and unescapable while `dcm2json` returned a correct two-item `Value` array. ADR-005 amended: read `dcm2json`, size `maxBuffer` from `UPLOAD_MAX_MB`, extract only the eight mapped tags | The pixel data is base64 in the JSON, so a full 50 MB file produces a much larger output; the buffer derivation and tag filtering are the mitigation, and both are recorded in ADR-005 | None |
 
 ## 7. Approval log
 
