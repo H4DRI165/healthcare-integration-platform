@@ -61,7 +61,7 @@ healthcare-integration-platform/
   samples/
     hl7/                 hand-written synthetic ADT messages
     fhir/                example Patient and Observation JSON
-    dicom/               public sample DICOM files
+    dicom/               synthetic sample DICOM files
   postman/               exported Postman collection
   README.md
 ```
@@ -105,7 +105,7 @@ Each record states the decision and its consequence. All records below were appr
 
 This project holds no real patient data and does not aim to be secure enough for it. Even so, good habits are part of the portfolio value.
 
-- Only synthetic patients are created. Sample DICOM files come from public test sets and are checked for patient names before use. Postman and sample files never contain real data.
+- Only synthetic patients are created. Sample DICOM files are hand-built synthetic files, not downloads from public test sets, and are inspected with `dcmdump` before use. Postman and sample files never contain real data.
 - The README carries a clear notice: educational project, not for clinical use, not for real data.
 - DCMTK is started with `execFile` and an argument array. Uploaded file names are never used on disk; a generated name is used instead.
 - Upload limits: maximum file size (for example 50 MB) and a DICOM check (the `DICM` marker at byte 128).
