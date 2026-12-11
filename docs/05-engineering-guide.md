@@ -71,6 +71,8 @@ Only the following are planned. Anything else needs a recorded reason here befor
 | typescript, tsx, @types/* | Language tooling | Required by the project, ADR-012 |
 | vitest, supertest | Tests | ADR-011 |
 | eslint, prettier | Code quality | NFR-07 |
+| @eslint/js, typescript-eslint | ESLint base rules and TypeScript parser and rules | ESLint cannot read TypeScript without them; needed for the strict lint rules (NFR-07) |
+| eslint-config-prettier | Turns off ESLint rules that clash with Prettier | Avoids lint and format fighting each other |
 | react, react-dom, react-router-dom, vite | Frontend | Required by the project, ADR-011 |
 
 ## 6. Definition of done
