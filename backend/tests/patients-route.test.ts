@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import type { Config } from "../src/shared/config.js";
 import type { Db } from "../src/shared/database.js";
-import { createTestPatientsService } from "./helpers/fake-patients-repository.js";
+import { createTestServices } from "./helpers/test-services.js";
 
 const config: Config = {
   port: 3000,
@@ -23,7 +23,7 @@ const valid = {
 
 // Fresh app and empty in-memory store for every test.
 function buildApp(): Express {
-  return createApp(config, okDb, createTestPatientsService());
+  return createApp(config, okDb, createTestServices());
 }
 
 describe("POST /api/patients", () => {

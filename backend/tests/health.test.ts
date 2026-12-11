@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import type { Config } from "../src/shared/config.js";
 import type { Db } from "../src/shared/database.js";
-import { createTestPatientsService } from "./helpers/fake-patients-repository.js";
+import { createTestServices } from "./helpers/test-services.js";
 
 const config: Config = {
   port: 3000,
@@ -19,7 +19,7 @@ const failingDb: Db = {
 describe("GET /api/health", () => {
   it("returns 200 when the database answers", async () => {
     const res = await request(
-      createApp(config, okDb, createTestPatientsService()),
+      createApp(config, okDb, createTestServices()),
     ).get("/api/health");
     const body: unknown = res.body;
     expect(res.status).toBe(200);
@@ -29,7 +29,7 @@ describe("GET /api/health", () => {
   it("returns 500 without internal details when the database fails", async () => {
     const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const res = await request(
-      createApp(config, failingDb, createTestPatientsService()),
+      createApp(config, failingDb, createTestServices()),
     ).get("/api/health");
     const body: unknown = res.body;
     expect(res.status).toBe(500);

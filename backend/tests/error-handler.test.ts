@@ -3,8 +3,9 @@ import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
+import type { LogsService } from "../src/modules/logs/logs-service.js";
 import {
-  errorHandler,
+  createErrorHandler,
   notFoundHandler,
 } from "../src/shared/error-middleware.js";
 import {
@@ -14,7 +15,10 @@ import {
 } from "../src/shared/errors.js";
 import type { Config } from "../src/shared/config.js";
 import type { Db } from "../src/shared/database.js";
-import { createTestPatientsService } from "./helpers/fake-patients-repository.js";
+import {
+  createTestLogsService,
+  createTestServices,
+} from "./helpers/test-services.js";
 
 const config: Config = {
   port: 3000,
@@ -24,7 +28,7 @@ const config: Config = {
 const okDb: Db = { query: () => Promise.resolve({}) };
 
 // Small app with one route per error type, so the middleware is tested alone.
-function buildTestApp(): Express {
+function buildTestApp(logs: LogsService): Express {
   const app = express();
   app.get("/validation", () => {
     throw new ValidationError("mrn is required", [{ field: "mrn" }]);
@@ -40,13 +44,15 @@ function buildTestApp(): Express {
     throw new Error("password=hunter2");
   });
   app.use(notFoundHandler);
-  app.use(errorHandler);
+  app.use(createErrorHandler(logs));
   return app;
 }
 
 describe("error middleware", () => {
   it("maps ValidationError to 400 with details", async () => {
-    const res = await request(buildTestApp()).get("/validation");
+    const res = await request(buildTestApp(createTestLogsService())).get(
+      "/validation",
+    );
     const body: unknown = res.body;
     expect(res.status).toBe(400);
     expect(body).toEqual({
@@ -59,7 +65,9 @@ describe("error middleware", () => {
   });
 
   it("maps NotFoundError to 404", async () => {
-    const res = await request(buildTestApp()).get("/not-found");
+    const res = await request(buildTestApp(createTestLogsService())).get(
+      "/not-found",
+    );
     const body: unknown = res.body;
     expect(res.status).toBe(404);
     expect(body).toEqual({
@@ -72,7 +80,9 @@ describe("error middleware", () => {
   });
 
   it("maps ConflictError thrown in an async handler to 409", async () => {
-    const res = await request(buildTestApp()).get("/conflict");
+    const res = await request(buildTestApp(createTestLogsService())).get(
+      "/conflict",
+    );
     const body: unknown = res.body;
     expect(res.status).toBe(409);
     expect(body).toEqual({
@@ -86,7 +96,9 @@ describe("error middleware", () => {
 
   it("returns a safe 500 and hides the internal message", async () => {
     const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await request(buildTestApp()).get("/boom");
+    const res = await request(buildTestApp(createTestLogsService())).get(
+      "/boom",
+    );
     const body: unknown = res.body;
     expect(res.status).toBe(500);
     expect(body).toEqual({
@@ -100,12 +112,40 @@ describe("error middleware", () => {
     expect(logSpy).toHaveBeenCalled();
     logSpy.mockRestore();
   });
+
+  it("writes an unexpected error to the integration log", async () => {
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const logs = createTestLogsService();
+    await request(buildTestApp(logs)).get("/boom");
+    const entries = await logs.list({ limit: 10 });
+    expect(entries).toMatchObject([
+      {
+        source: "API",
+        action: "UNEXPECTED_ERROR",
+        status: "ERROR",
+        patientId: null,
+        message: "Unexpected error on GET /boom",
+      },
+    ]);
+    expect(JSON.stringify(entries)).not.toContain("hunter2");
+    logSpy.mockRestore();
+  });
+
+  it("does not write known errors to the integration log", async () => {
+    const logs = createTestLogsService();
+    const app = buildTestApp(logs);
+    await request(app).get("/validation");
+    await request(app).get("/not-found");
+    await request(app).get("/conflict");
+    const entries = await logs.list({ limit: 10 });
+    expect(entries).toEqual([]);
+  });
 });
 
 describe("error handling in the real app", () => {
   it("returns the standard 404 body for an unknown route", async () => {
     const res = await request(
-      createApp(config, okDb, createTestPatientsService()),
+      createApp(config, okDb, createTestServices()),
     ).get("/api/nope");
     const body: unknown = res.body;
     expect(res.status).toBe(404);
@@ -119,9 +159,7 @@ describe("error handling in the real app", () => {
   });
 
   it("returns 400 for a malformed JSON body", async () => {
-    const res = await request(
-      createApp(config, okDb, createTestPatientsService()),
-    )
+    const res = await request(createApp(config, okDb, createTestServices()))
       .post("/api/anything")
       .set("Content-Type", "application/json")
       .send("{bad");

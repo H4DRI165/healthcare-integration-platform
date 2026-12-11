@@ -57,7 +57,7 @@ PostgreSQL, four tables. Table and column names use snake_case. Schema changes a
 | Column | Type | Notes |
 |---|---|---|
 | id | serial primary key | |
-| source | text, not null | FHIR, HL7V2 or DICOM |
+| source | text, not null | API, FHIR, HL7V2 or DICOM. API marks operations made through `/api/patients` and unexpected server errors |
 | action | text, not null | For example PATIENT_CREATE, ADT_A04 |
 | status | text, not null | SUCCESS or ERROR |
 | patient_id | integer, null | Foreign key where known |
@@ -90,11 +90,13 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | POST `/api/dicom/upload` | Upload DICOM file (multipart) | 201 | 400, 422 |
 | GET `/api/imaging-studies` | List studies | 200 | |
 | GET `/api/imaging-studies/{id}` | Study with metadata | 200 | 404 |
-| GET `/api/logs?source=&status=` | List log records, newest first | 200 | |
+| GET `/api/logs?source=&status=&limit=` | List log records, newest first | 200 | 400 |
 
 Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [] } }`. The HL7 endpoint returns 200 even for AE and AR because the outcome is carried by the ACK, which is how HL7 senders expect to receive it.
 
 **Patient JSON shape on `/api/patients`.** Field names are camelCase: `id`, `mrn`, `familyName`, `givenName`, `birthDate` (YYYY-MM-DD), `gender`, `createdAt` and `updatedAt` (ISO 8601). POST and PUT accept the five editable fields (`mrn`, `familyName`, `givenName`, `birthDate`, `gender`), and PUT replaces all five. In Phase 2, `GET /api/patients/{id}` returns the patient fields only. Observations are added to this response in Phase 3 and imaging studies in Phase 5. An invalid id in the path (not a positive integer) returns 400.
+
+**Log JSON shape on `/api/logs`.** Field names are camelCase: `id`, `source`, `action`, `status`, `patientId` (null when unknown), `message`, `rawPayload` and `createdAt`. The `source` and `status` filters are optional and not case-sensitive. An empty value means no filter. An unknown value returns 400. `limit` is optional (default 100, maximum 500). In Phase 2, log rows with source `API` are written for patient create, update and delete through `/api/patients` (actions `PATIENT_CREATE`, `PATIENT_UPDATE`, `PATIENT_DELETE`) and for unexpected server errors (action `UNEXPECTED_ERROR`). Reads, and requests rejected by input validation before they reach the service, are not logged. `patientId` is null for failed operations and for deletes, because the row is written after the patient is gone or when the patient is unknown.
 
 ## 3. Integration mapping
 
