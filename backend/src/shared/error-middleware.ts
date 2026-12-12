@@ -47,6 +47,18 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
     }
 
     if (error instanceof AppError) {
+      // Validation failures never reach the logging wrappers (FR-40).
+      // record() never rejects, so it is safe not to wait for it.
+      if (isFhirRequest(req.path) && !error.logged) {
+        void logs.record({
+          source: "FHIR",
+          action: "FHIR_REQUEST_REJECTED",
+          status: "ERROR",
+          patientId: null,
+          message: `${req.method} ${req.path}: ${error.message}`,
+          rawPayload: null,
+        });
+      }
       res
         .status(error.status)
         .json(
@@ -59,6 +71,16 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
 
     if (isBodyParseError(error)) {
       const invalidJson = new ValidationError("Request body is not valid JSON");
+      if (isFhirRequest(req.path)) {
+        void logs.record({
+          source: "FHIR",
+          action: "FHIR_REQUEST_REJECTED",
+          status: "ERROR",
+          patientId: null,
+          message: `${req.method} ${req.path}: ${invalidJson.message}`,
+          rawPayload: null,
+        });
+      }
       res
         .status(400)
         .json(

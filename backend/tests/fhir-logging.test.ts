@@ -142,4 +142,20 @@ describe("FHIR integration logging (FR-40)", () => {
       patientId: null,
     });
   });
+
+  it("logs a request rejected by validation (FR-40)", async () => {
+    const app = buildApp();
+    const res = await request(app)
+      .post("/fhir/Patient")
+      .send({ ...patient, gender: "x" });
+    expect(res.status).toBe(400);
+
+    const rows = await fhirLogs(app);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      action: "FHIR_REQUEST_REJECTED",
+      status: "ERROR",
+      patientId: null,
+    });
+  });
 });
