@@ -2,19 +2,10 @@ import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import type { Config } from "../src/shared/config.js";
+import { testConfig as config } from "./helpers/test-config.js";
 import type { Db } from "../src/shared/database.js";
 import { createTestServices } from "./helpers/test-services.js";
 
-const config: Config = {
-  port: 3000,
-  corsOrigin: "http://localhost:5173",
-  databaseUrl: "postgresql://unused",
-  dcmtkPath: null,
-  uploadMaxMb: 50,
-  storageDir: "storage",
-  tmpDir: "tmp",
-};
 const okDb: Db = { query: () => Promise.resolve({}) };
 
 const patient = {

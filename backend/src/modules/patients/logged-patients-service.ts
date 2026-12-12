@@ -1,51 +1,17 @@
-import { AppError } from "../../shared/errors.js";
+import { loggedCall } from "../logs/logged-call.js";
+import type { Outcome } from "../logs/logged-call.js";
 import type { LogsService } from "../logs/logs-service.js";
 import type { PatientInput } from "./patient.js";
 import type { PatientsService } from "./patients-service.js";
 
-interface Outcome {
-  patientId: number | null;
-  message: string;
-}
-
-// Runs one operation and writes one log row. Only expected failures
-// (AppError) are logged here. Unexpected errors pass through untouched, and
-// the error middleware logs them, so nothing is logged twice.
-async function logged<T>(
+function logged<T>(
   logs: LogsService,
   action: string,
   rawPayload: string | null,
   call: () => Promise<T>,
   onSuccess: (result: T) => Outcome,
 ): Promise<T> {
-  let result: T;
-  try {
-    result = await call();
-  } catch (error) {
-    if (error instanceof AppError) {
-      // patientId stays null: the id may not exist, and the log table has a
-      // foreign key to patients.
-      await logs.record({
-        source: "API",
-        action,
-        status: "ERROR",
-        patientId: null,
-        message: error.message,
-        rawPayload,
-      });
-    }
-    throw error;
-  }
-  const outcome = onSuccess(result);
-  await logs.record({
-    source: "API",
-    action,
-    status: "SUCCESS",
-    patientId: outcome.patientId,
-    message: outcome.message,
-    rawPayload,
-  });
-  return result;
+  return loggedCall(logs, "API", action, rawPayload, call, onSuccess);
 }
 
 function payloadOf(input: PatientInput): string {

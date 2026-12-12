@@ -20,7 +20,7 @@ export function createTestServices(): AppServices {
   const core = createTestPatientsService();
   return {
     patients: withLogging(core, logs),
-    patientsCore: withFhirPatientLogging(core, logs),
+    patientsFhir: withFhirPatientLogging(core, logs),
     patientsRaw: core,
     observations: withFhirObservationLogging(
       createTestObservationsService(core),

@@ -25,7 +25,7 @@ const observationsService = createObservationsService(
 );
 const app = createApp(config, pool, {
   patients: withLogging(patientsService, logs),
-  patientsCore: withFhirPatientLogging(patientsService, logs),
+  patientsFhir: withFhirPatientLogging(patientsService, logs),
   patientsRaw: patientsService,
   observations: withFhirObservationLogging(observationsService, logs),
   logs,

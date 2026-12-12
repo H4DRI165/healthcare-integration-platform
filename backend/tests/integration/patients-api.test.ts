@@ -13,20 +13,10 @@ import { createLogsService } from "../../src/modules/logs/logs-service.js";
 import { withLogging } from "../../src/modules/patients/logged-patients-service.js";
 import { createPatientsRepository } from "../../src/modules/patients/patients-repository.js";
 import { createPatientsService } from "../../src/modules/patients/patients-service.js";
-import type { Config } from "../../src/shared/config.js";
+import { testConfig as config } from "../helpers/test-config.js";
 import { createTestPool, resetTables } from "../helpers/test-db.js";
 
 const pool = createTestPool();
-
-const config: Config = {
-  port: 3000,
-  corsOrigin: "http://localhost:5173",
-  databaseUrl: "postgresql://unused",
-  dcmtkPath: null,
-  uploadMaxMb: 50,
-  storageDir: "storage",
-  tmpDir: "tmp",
-};
 
 const valid = {
   mrn: "MRN0001",
@@ -46,7 +36,7 @@ function buildApp(): Express {
   );
   return createApp(config, pool, {
     patients: withLogging(core, logs),
-    patientsCore: withFhirPatientLogging(core, logs),
+    patientsFhir: withFhirPatientLogging(core, logs),
     patientsRaw: core,
     observations: withFhirObservationLogging(observations, logs),
     logs,

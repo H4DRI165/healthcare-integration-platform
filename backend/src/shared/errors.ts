@@ -10,6 +10,9 @@ export class AppError extends Error {
   readonly code: ErrorCode;
   readonly status: number;
   readonly details: unknown[];
+  // Set by a logging wrapper once a log row exists, so the error middleware
+  // does not write a second row for the same failure.
+  logged = false;
 
   constructor(
     code: ErrorCode,

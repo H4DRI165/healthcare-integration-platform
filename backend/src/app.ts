@@ -20,7 +20,7 @@ export interface AppServices {
   // The REST API gets the logging version of the patients service.
   patients: PatientsService;
   // FHIR routes get the FHIR logging wrapper.
-  patientsCore: PatientsService;
+  patientsFhir: PatientsService;
   // The HL7 module also logs itself and must not reuse the FHIR wrapper.
   patientsRaw: PatientsService;
   observations: ObservationsService;
@@ -47,7 +47,7 @@ export function createApp(
   );
   app.use(
     "/fhir",
-    createFhirRouter(services.patientsCore, services.observations),
+    createFhirRouter(services.patientsFhir, services.observations),
   );
 
   // Order matters: these two must come after every route.

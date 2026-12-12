@@ -1,6 +1,6 @@
 import express from "express";
 import type { Router } from "express";
-import { parsePatientId } from "../../shared/patient-id.js";
+import { parseId } from "../../shared/resource-id.js";
 import { parsePatientInput } from "./patient-validation.js";
 import type { PatientsService } from "./patients-service.js";
 
@@ -19,17 +19,17 @@ export function createPatientsRouter(service: PatientsService): Router {
   });
 
   router.get("/:id", async (req, res) => {
-    res.json(await service.getById(parsePatientId(req.params.id)));
+    res.json(await service.getById(parseId(req.params.id)));
   });
 
   router.put("/:id", async (req, res) => {
-    const id = parsePatientId(req.params.id);
+    const id = parseId(req.params.id);
     const input = parsePatientInput(req.body);
     res.json(await service.update(id, input));
   });
 
   router.delete("/:id", async (req, res) => {
-    await service.delete(parsePatientId(req.params.id));
+    await service.delete(parseId(req.params.id));
     res.status(204).end();
   });
 
