@@ -4,7 +4,23 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- Migration 004 drops the unused `imaging_studies_dicom_patient_id_idx` index.
+- `loggedCall` shared log wrapper, `parseId` shared id parser, `test-config` test helper.
+- DCMTK error mapper that keeps stderr and paths out of client responses.
+- 413 for oversized request bodies.
+
+### Changed
+- `server.ts` listens on `127.0.0.1` only (ADR-010).
+- `migrate.ts` needs only `DATABASE_URL`.
+- FHIR requests rejected by validation or malformed JSON are logged as `FHIR_REQUEST_REJECTED` (FR-40).
+- ADR-005: upload reads `dcm2json`. `DCMTK_PATH`, `UPLOAD_MAX_MB`, `STORAGE_DIR` and `TMP_DIR` are now required config.
+- ACK swaps the inbound sender and receiver.
+- `AppServices.patientsCore` renamed to `patientsFhir`.
+- ESLint forbids type assertions except `as const`.
+
+### Fixed
+- DICOM dates that are well formed but impossible (20261340) become null instead of a 500.
 
 ## v0.4.0 - 2026-12-12
 
