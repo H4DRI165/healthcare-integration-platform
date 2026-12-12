@@ -26,6 +26,16 @@ function isBodyParseError(error: unknown): boolean {
   );
 }
 
+// body-parser (json and text) throws this type when a body passes the limit.
+function isBodyTooLarge(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.too.large"
+  );
+}
+
 // FHIR routes report errors as an OperationOutcome, not the standard body
 // (docs/02, section 6).
 function isFhirRequest(path: string): boolean {
@@ -65,6 +75,22 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
           isFhirRequest(req.path)
             ? toOperationOutcome(error)
             : toBody(error.code, error.message, error.details),
+        );
+      return;
+    }
+
+    if (isBodyTooLarge(error)) {
+      const tooLarge = new AppError(
+        "VALIDATION_ERROR",
+        413,
+        "Request body is too large",
+      );
+      res
+        .status(413)
+        .json(
+          isFhirRequest(req.path)
+            ? toOperationOutcome(tooLarge)
+            : toBody(tooLarge.code, tooLarge.message, []),
         );
       return;
     }

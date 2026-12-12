@@ -33,6 +33,8 @@ export function createApp(
   services: AppServices,
 ): Express {
   const app = express();
+  // Do not advertise the framework.
+  app.disable("x-powered-by");
 
   // CORS is limited to the local frontend origin (docs/02, section 9).
   app.use(cors({ origin: config.corsOrigin }));
