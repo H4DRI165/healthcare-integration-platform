@@ -1,11 +1,10 @@
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
-import { loadConfig } from "./shared/config.js";
+import { loadDatabaseUrl } from "./shared/config.js";
 import { createPool } from "./shared/database.js";
 import { runMigrations } from "./shared/migrations.js";
 
-const config = loadConfig();
-const pool = createPool(config.databaseUrl);
+const pool = createPool(loadDatabaseUrl());
 // backend/sql, found relative to this file in both src/ and dist/.
 const sqlDir = fileURLToPath(new URL("../sql", import.meta.url));
 
