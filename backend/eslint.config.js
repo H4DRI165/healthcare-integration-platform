@@ -17,6 +17,11 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
+      // `as const` stays allowed; every other cast is an error.
+      "@typescript-eslint/consistent-type-assertions": [
+        "error",
+        { assertionStyle: "never" },
+      ],
       // disallowTypeAnnotations bans inline import("...") type annotations.
       "@typescript-eslint/consistent-type-imports": [
         "error",
