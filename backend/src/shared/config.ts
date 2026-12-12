@@ -64,3 +64,8 @@ export function loadConfig(env: Env = process.env): Config {
     tmpDir,
   };
 }
+
+// Migrations need only the database URL, not the upload or DCMTK settings.
+export function loadDatabaseUrl(env: Env = process.env): string {
+  return requireVar(env, "DATABASE_URL");
+}

@@ -1,52 +1,20 @@
-import { AppError } from "../../shared/errors.js";
+import { loggedCall } from "../logs/logged-call.js";
+import type { Outcome } from "../logs/logged-call.js";
 import type { LogsService } from "../logs/logs-service.js";
 import type { Observation, ObservationInput } from "./observation.js";
 import type { ObservationsService } from "./observations-service.js";
 import type { PatientInput, PatientSearch } from "../patients/patient.js";
 import type { PatientsService } from "../patients/patients-service.js";
 
-interface Outcome {
-  patientId: number | null;
-  message: string;
-}
-
-// Runs one FHIR operation and writes one log row with source FHIR (FR-40).
-// Only expected failures (AppError) are logged here; unexpected errors pass
-// through and the error middleware logs UNEXPECTED_ERROR, so nothing is logged
-// twice. Same pattern as the REST API logging wrapper.
-async function logged<T>(
+// One log row per FHIR operation, source FHIR (FR-40).
+function logged<T>(
   logs: LogsService,
   action: string,
   rawPayload: string | null,
   call: () => Promise<T>,
   onSuccess: (result: T) => Outcome,
 ): Promise<T> {
-  let result: T;
-  try {
-    result = await call();
-  } catch (error) {
-    if (error instanceof AppError) {
-      await logs.record({
-        source: "FHIR",
-        action,
-        status: "ERROR",
-        patientId: null,
-        message: error.message,
-        rawPayload,
-      });
-    }
-    throw error;
-  }
-  const outcome = onSuccess(result);
-  await logs.record({
-    source: "FHIR",
-    action,
-    status: "SUCCESS",
-    patientId: outcome.patientId,
-    message: outcome.message,
-    rawPayload,
-  });
-  return result;
+  return loggedCall(logs, "FHIR", action, rawPayload, call, onSuccess);
 }
 
 function searchMessage(filter: PatientSearch): string {

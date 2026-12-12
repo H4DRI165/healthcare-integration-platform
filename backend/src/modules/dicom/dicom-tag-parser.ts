@@ -1,4 +1,5 @@
 import { UnprocessableError } from "../../shared/errors.js";
+import { isRealDate } from "../patients/patient-validation.js";
 
 // Tag numbers exactly as dcm2json prints them: uppercase hex, no comma.
 // docs/03 section 3.3 lists the mapping.
@@ -86,7 +87,9 @@ function toIsoDate(raw: string | null): string | null {
   if (year === undefined || month === undefined || day === undefined) {
     return null;
   }
-  return `${year}-${month}-${day}`;
+  const text = `${year}-${month}-${day}`;
+  // A well-formed but impossible date (20261340) would fail in Postgres.
+  return isRealDate(text) ? text : null;
 }
 
 // Maps dcm2json output to the fields in docs/03 section 3.3. Throws an

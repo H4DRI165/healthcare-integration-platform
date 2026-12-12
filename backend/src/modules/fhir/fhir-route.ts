@@ -1,7 +1,7 @@
 import express from "express";
 import type { Router } from "express";
 import { ValidationError } from "../../shared/errors.js";
-import { parsePatientId } from "../../shared/patient-id.js";
+import { parseId } from "../../shared/resource-id.js";
 import { toFhirObservation } from "./fhir-observation.js";
 import { toFhirPatient } from "./fhir-patient.js";
 import { toSearchBundle } from "./fhir-types.js";
@@ -53,12 +53,12 @@ export function createFhirRouter(
   });
 
   router.get("/Patient/:id", async (req, res) => {
-    const patient = await patients.getById(parsePatientId(req.params.id));
+    const patient = await patients.getById(parseId(req.params.id));
     res.json(toFhirPatient(patient));
   });
 
   router.put("/Patient/:id", async (req, res) => {
-    const id = parsePatientId(req.params.id);
+    const id = parseId(req.params.id);
     const input = parseFhirPatient(req.body);
     const patient = await patients.update(id, input);
     res.json(toFhirPatient(patient));
@@ -80,15 +80,13 @@ export function createFhirRouter(
         { field: "patient", message: "patient is required" },
       ]);
     }
-    const patientId = parsePatientId(patientText);
+    const patientId = parseId(patientText, "patient");
     const found = await observations.listByPatient(patientId);
     res.json(toSearchBundle(found.map(toFhirObservation)));
   });
 
   router.get("/Observation/:id", async (req, res) => {
-    const observation = await observations.getById(
-      parsePatientId(req.params.id),
-    );
+    const observation = await observations.getById(parseId(req.params.id));
     res.json(toFhirObservation(observation));
   });
 

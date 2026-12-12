@@ -7,6 +7,12 @@ export interface AckInput {
   triggerEvent?: string; // inbound MSH-9.2, used in the ACK MSH-9
   text: string; // short human-readable result
   version?: string;
+  // Inbound MSH-3 to MSH-6. The ACK swaps them: the inbound receiver becomes
+  // the ACK sender. Missing values fall back to HIP and SENDER.
+  sendingApplication?: string;
+  sendingFacility?: string;
+  receivingApplication?: string;
+  receivingFacility?: string;
   now?: Date; // injected in tests; production uses the current time
 }
 
@@ -32,6 +38,16 @@ function cleanText(text: string): string {
   return text.replace(/[|^~\\\r\n]/g, " ").trim();
 }
 
+// Echoed MSH fields may hold components, so only the field separator and
+// line breaks are removed.
+function echoField(value: string | undefined, fallback: string): string {
+  if (value === undefined) {
+    return fallback;
+  }
+  const cleaned = value.replace(/[|\r\n]/g, "").trim();
+  return cleaned === "" ? fallback : cleaned;
+}
+
 // Builds the ACK text described in docs/03, section 3.1: MSH plus MSA.
 export function buildAck(input: AckInput): string {
   const now = input.now ?? new Date();
@@ -48,10 +64,10 @@ export function buildAck(input: AckInput): string {
   const msh = [
     "MSH",
     "^~\\&",
-    "HIP",
-    "HIP",
-    "SENDER",
-    "SENDER",
+    echoField(input.receivingApplication, "HIP"),
+    echoField(input.receivingFacility, "HIP"),
+    echoField(input.sendingApplication, "SENDER"),
+    echoField(input.sendingFacility, "SENDER"),
     timestamp,
     "",
     messageType,

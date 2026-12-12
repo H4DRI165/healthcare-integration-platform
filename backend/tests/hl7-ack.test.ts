@@ -89,4 +89,21 @@ describe("buildAck", () => {
   it("exports exactly the three ACK codes", () => {
     expect(ACK_CODES).toEqual(["AA", "AE", "AR"]);
   });
+
+  it("swaps sender and receiver from the inbound MSH", () => {
+    const msh = segments(
+      buildAck({
+        code: "AA",
+        controlId: "MSG00005",
+        text: "ok",
+        now: fixed,
+        sendingApplication: "REG",
+        sendingFacility: "HOSP",
+        receivingApplication: "HIP",
+        receivingFacility: "CLINIC",
+      }),
+    )[0]?.split("|");
+    // MSH-3 to MSH-6 sit at indexes 2 to 5.
+    expect(msh?.slice(2, 6)).toEqual(["HIP", "CLINIC", "REG", "HOSP"]);
+  });
 });

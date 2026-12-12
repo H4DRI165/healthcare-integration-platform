@@ -44,6 +44,11 @@ export function parseHl7Message(text: string): Hl7Message {
   const triggerEvent = typeParts[1] ?? "";
   const controlId = readField(mshFields, 9);
   const version = readField(mshFields, 11);
+  // mshFields[0] is "MSH", so MSH-n sits at index n - 1.
+  const sendingApplication = readField(mshFields, 2);
+  const sendingFacility = readField(mshFields, 3);
+  const receivingApplication = readField(mshFields, 4);
+  const receivingFacility = readField(mshFields, 5);
 
   if (messageType === "" || triggerEvent === "") {
     throw new Hl7ParseError("MSH-9 must contain a message type and trigger");
@@ -84,6 +89,10 @@ export function parseHl7Message(text: string): Hl7Message {
     triggerEvent,
     controlId,
     version,
+    sendingApplication,
+    sendingFacility,
+    receivingApplication,
+    receivingFacility,
     patient: { mrn, familyName, givenName, birthDate, sex },
     patientClass,
   };

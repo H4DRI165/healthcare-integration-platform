@@ -20,7 +20,7 @@ export interface AppServices {
   // The REST API gets the logging version of the patients service.
   patients: PatientsService;
   // FHIR routes get the FHIR logging wrapper.
-  patientsCore: PatientsService;
+  patientsFhir: PatientsService;
   // The HL7 module also logs itself and must not reuse the FHIR wrapper.
   patientsRaw: PatientsService;
   observations: ObservationsService;
@@ -33,6 +33,8 @@ export function createApp(
   services: AppServices,
 ): Express {
   const app = express();
+  // Do not advertise the framework.
+  app.disable("x-powered-by");
 
   // CORS is limited to the local frontend origin (docs/02, section 9).
   app.use(cors({ origin: config.corsOrigin }));
@@ -47,7 +49,7 @@ export function createApp(
   );
   app.use(
     "/fhir",
-    createFhirRouter(services.patientsCore, services.observations),
+    createFhirRouter(services.patientsFhir, services.observations),
   );
 
   // Order matters: these two must come after every route.
