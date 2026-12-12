@@ -58,6 +58,10 @@ export function createHl7Router(options: Hl7RouterOptions): Router {
               triggerEvent: message.triggerEvent,
               text: result.text,
               version: message.version,
+              sendingApplication: message.sendingApplication,
+              sendingFacility: message.sendingFacility,
+              receivingApplication: message.receivingApplication,
+              receivingFacility: message.receivingFacility,
             }),
           );
       } catch (error) {
@@ -89,6 +93,10 @@ export function createHl7Router(options: Hl7RouterOptions): Router {
               triggerEvent: message?.triggerEvent,
               text,
               version: message?.version,
+              sendingApplication: message?.sendingApplication,
+              sendingFacility: message?.sendingFacility,
+              receivingApplication: message?.receivingApplication,
+              receivingFacility: message?.receivingFacility,
             }),
           );
       }

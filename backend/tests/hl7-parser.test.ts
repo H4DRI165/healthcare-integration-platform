@@ -20,6 +20,10 @@ describe("parseHl7Message", () => {
       triggerEvent: "A04",
       controlId: "MSG00001",
       version: "2.5",
+      sendingApplication: "REG",
+      sendingFacility: "HOSP",
+      receivingApplication: "HIP",
+      receivingFacility: "HOSP",
       patient: {
         mrn: "MRN0001",
         familyName: "Tan",

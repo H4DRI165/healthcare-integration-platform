@@ -13,6 +13,10 @@ export interface Hl7Message {
   triggerEvent: string; // MSH-9.2, for example A04
   controlId: string; // MSH-10
   version: string; // MSH-12
+  sendingApplication: string; // MSH-3, swapped into the ACK
+  sendingFacility: string; // MSH-4
+  receivingApplication: string; // MSH-5
+  receivingFacility: string; // MSH-6
   patient: Hl7PatientFields;
   patientClass: string | null; // PV1-2, stored in the log only
 }
