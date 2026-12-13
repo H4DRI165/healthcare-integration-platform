@@ -76,7 +76,7 @@ healthcare-integration-platform/
 
 ## 6. Error handling
 
-One error-handling middleware converts known error types (validation, not found, conflict, DCMTK failure) into HTTP status codes and a consistent JSON body. FHIR routes use OperationOutcome. HL7 routes return ACK messages. Unexpected errors return 500 with no internal details and are written to the integration log.
+One error-handling middleware converts known error types (validation, not found, conflict, DCMTK failure) into HTTP status codes and a consistent JSON body. FHIR routes use OperationOutcome. HL7 routes return ACK messages. A request rejected before a message can be read (too large, unknown charset, broken JSON) returns the standard JSON error body instead. Unexpected errors return 500 with no internal details and are written to the integration log.
 
 ## 7. Frontend architecture
 

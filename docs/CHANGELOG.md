@@ -7,6 +7,9 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 ### Fixed
 - Rejected HL7 v2, DICOM and FHIR request bodies now write a log row (FR-40).
 - Request errors such as an unknown charset return their 4xx status instead of 500.
+- Impossible or vague `effectiveDateTime` values return 400 instead of being stored as a different date.
+- `application/fhir+json` and the `+er7` HL7 content types are accepted.
+- A NUL character in input no longer causes a 500 or a missing log row.
 
 ## v0.5.0 - 2026-12-13
 
