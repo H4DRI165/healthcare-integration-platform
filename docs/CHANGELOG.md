@@ -4,6 +4,10 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 ## Unreleased
 
+### Fixed
+- Rejected HL7 v2, DICOM and FHIR request bodies now write a log row (FR-40).
+- Request errors such as an unknown charset return their 4xx status instead of 500.
+
 ## v0.5.0 - 2026-12-13
 
 Phase 5: DICOM and DCMTK integration.

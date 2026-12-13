@@ -13,6 +13,7 @@ Version 0.10 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integr
 | `04-test-plan.md` | Test levels, traceability matrix, results |
 | `05-engineering-guide.md` | SDLC process, environment, Git workflow, conventions, dependencies, definition of done |
 | `06-learning-notes.md` | What was learned about each standard |
+| `07-end-to-end-checklist.md` | Manual checklist for the end-to-end scenario |
 | `CHANGELOG.md` | One entry per tagged release |
 
 The root `README.md` is separate. It is a stub in Phase 1 and written in full in Phase 8.
@@ -45,7 +46,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Done |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Done |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
-| 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
+| 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | In progress |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
 | 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
 
@@ -142,9 +143,9 @@ Goal: the full scenario in `01-charter-and-prd.md` section 2.7 runs from a clean
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 6.1 | Write the scenario as a numbered manual checklist and a Postman folder | Easy | Not started | Checklist and folder exist |
-| 6.2 | Run the scenario from a clean database and fix gaps | Medium | Not started | Steps 1 to 6 pass |
-| 6.3 | Audit logging: every success and failure path writes a log row | Medium | Not started | A table of paths against log rows shows no gaps |
+| 6.1 | Write the scenario as a numbered manual checklist and a Postman folder | Easy | Done | Checklist and folder exist |
+| 6.2 | Run the scenario from a clean database and fix gaps | Medium | Done | Steps 1 to 6 pass |
+| 6.3 | Audit logging: every success and failure path writes a log row | Medium | Done | A table of paths against log rows shows no gaps |
 | 6.4 | Error-path review, including the duplicate MRN case in step 7 | Medium | Not started | Step 7 gives AE and a logged error |
 | 6.5 | Update the architecture flow diagrams and the traceability matrix | Easy | Not started | Documents match the working system |
 
@@ -264,3 +265,4 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | Phase 4 exit gate (tag `v0.4.0`) | Approved |
 | 2026-12-12 | Start of Phase 5 | Approved |
 | 2026-12-13 | Phase 5 exit gate (tag `v0.5.0`) | Approved |
+| 2026-12-13 | Start of Phase 6 | Approved |

@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "HIP End-to-end scenario",
+    "description": "docs/01 section 2.7. Run in order against a clean database. Synthetic data only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0.1 Health check",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('API and database ok', function () {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json()).to.eql({ status: 'ok', database: 'ok' });",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "0.2 No patients yet",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('patients table is empty', function () {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json()).to.eql([]);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/patients" }
+    },
+    {
+      "name": "0.3 No studies yet",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('imaging studies table is empty', function () {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json()).to.eql([]);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/imaging-studies" }
+    },
+    {
+      "name": "0.4 No logs yet",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('log table is empty', function () {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json()).to.eql([]);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/logs" }
+    },
+    {
+      "name": "1.1 ADT A04 registers MRN0001",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('ACK AA', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const msa = pm.response.text().split('\\r').find(function (s) { return s.indexOf('MSA|') === 0; });",
+        "  pm.expect(msa).to.eql('MSA|AA|E2E00001|Patient MRN0001 created');",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "text/plain" }],
+        "body": { "mode": "raw", "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|E2E00001|P|2.5\rPID|1||MRN0001^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r" },
+        "url": "{{baseUrl}}/api/hl7/messages"
+      }
+    },
+    {
+      "name": "1.2 Find the new patient id",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('one patient, MRN0001', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const patients = pm.response.json();",
+        "  pm.expect(patients.length).to.eql(1);",
+        "  pm.expect(patients[0].mrn).to.eql('MRN0001');",
+        "  pm.collectionVariables.set('patientId', patients[0].id);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/patients" }
+    },
+    {
+      "name": "2 Read FHIR Patient",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('same patient as FHIR', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.resourceType).to.eql('Patient');",
+        "  pm.expect(body.identifier[0].value).to.eql('MRN0001');",
+        "  pm.expect(body.name[0].family).to.eql('Tan');",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/fhir/Patient/{{patientId}}" }
+    },
+    {
+      "name": "3 Post body weight Observation",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('201 and linked to the patient', function () {",
+        "  pm.response.to.have.status(201);",
+        "  pm.expect(pm.response.json().subject.reference).to.eql('Patient/' + pm.collectionVariables.get('patientId'));",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"resourceType\":\"Observation\",\"status\":\"final\",\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"29463-7\",\"display\":\"Body weight\"}]},\"subject\":{\"reference\":\"Patient/{{patientId}}\"},\"effectiveDateTime\":\"2026-12-11T09:30:00Z\",\"valueQuantity\":{\"value\":68.5,\"unit\":\"kg\"}}" },
+        "url": "{{baseUrl}}/fhir/Observation"
+      }
+    },
+    {
+      "name": "4 Upload CT study",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('201 and linked by MRN', function () {",
+        "  pm.response.to.have.status(201);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.dicomPatientId).to.eql('MRN0001');",
+        "  pm.expect(body.patientId).to.eql(Number(pm.collectionVariables.get('patientId')));",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "samples/dicom/ct-study.dcm" }] },
+        "url": "{{baseUrl}}/api/dicom/upload"
+      }
+    },
+    {
+      "name": "5.1 ADT A08 changes family name",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('ACK AA', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const msa = pm.response.text().split('\\r').find(function (s) { return s.indexOf('MSA|') === 0; });",
+        "  pm.expect(msa).to.eql('MSA|AA|E2E00002|Patient MRN0001 updated');",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "text/plain" }],
+        "body": { "mode": "raw", "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212091500||ADT^A08|E2E00002|P|2.5\rPID|1||MRN0001^^^HOSP^MR||Lim^Mei||19900517|F\rPV1|1|O\r" },
+        "url": "{{baseUrl}}/api/hl7/messages"
+      }
+    },
+    {
+      "name": "5.2 FHIR Patient shows new name",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('family name is Lim', function () {",
+        "  pm.response.to.have.status(200);",
+        "  pm.expect(pm.response.json().name[0].family).to.eql('Lim');",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/fhir/Patient/{{patientId}}" }
+    },
+    {
+      "name": "6.1 Demographics",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('updated demographics', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.mrn).to.eql('MRN0001');",
+        "  pm.expect(body.familyName).to.eql('Lim');",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/patients/{{patientId}}" }
+    },
+    {
+      "name": "6.2 Observations",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('one body weight observation', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const body = pm.response.json();",
+        "  pm.expect(body.total).to.eql(1);",
+        "  pm.expect(body.entry[0].resource.valueQuantity.value).to.eql(68.5);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/fhir/Observation?patient={{patientId}}" }
+    },
+    {
+      "name": "6.3 Studies",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('one CT study for this patient', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const id = Number(pm.collectionVariables.get('patientId'));",
+        "  const studies = pm.response.json().filter(function (s) { return s.patientId === id; });",
+        "  pm.expect(studies.length).to.eql(1);",
+        "  pm.expect(studies[0].modality).to.eql('CT');",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/imaging-studies" }
+    },
+    {
+      "name": "6.4 Log shows every step in order",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('exact rows, oldest first', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const id = Number(pm.collectionVariables.get('patientId'));",
+        "  const rows = pm.response.json().slice().reverse();",
+        "  const actual = rows.map(function (r) { return r.source + ' ' + r.action + ' ' + r.status; });",
+        "  pm.expect(actual).to.eql([",
+        "    'HL7V2 ADT_A04 SUCCESS',",
+        "    'FHIR FHIR_PATIENT_READ SUCCESS',",
+        "    'FHIR FHIR_OBSERVATION_CREATE SUCCESS',",
+        "    'DICOM STUDY_UPLOAD SUCCESS',",
+        "    'HL7V2 ADT_A08 SUCCESS',",
+        "    'FHIR FHIR_PATIENT_READ SUCCESS',",
+        "    'FHIR FHIR_OBSERVATION_SEARCH SUCCESS'",
+        "  ]);",
+        "  pm.expect(rows.every(function (r) { return r.patientId === id; })).to.eql(true);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/logs" }
+    },
+    {
+      "name": "7.1 Repeat A04 gives AE",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('ACK AE', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const msa = pm.response.text().split('\\r').find(function (s) { return s.indexOf('MSA|') === 0; });",
+        "  pm.expect(msa).to.eql('MSA|AE|E2E00001|Patient with MRN MRN0001 already exists');",
+        "});"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "text/plain" }],
+        "body": { "mode": "raw", "raw": "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|E2E00001|P|2.5\rPID|1||MRN0001^^^HOSP^MR||Tan^Mei||19900517|F\rPV1|1|O\r" },
+        "url": "{{baseUrl}}/api/hl7/messages"
+      }
+    },
+    {
+      "name": "7.2 Failure is logged",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('newest row is the A04 error', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const row = pm.response.json()[0];",
+        "  pm.expect(row.source).to.eql('HL7V2');",
+        "  pm.expect(row.action).to.eql('ADT_A04');",
+        "  pm.expect(row.status).to.eql('ERROR');",
+        "  pm.expect(row.patientId).to.eql(null);",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/logs?limit=1" }
+    },
+    {
+      "name": "7.3 Duplicate did not change the patient",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('still one patient named Lim', function () {",
+        "  pm.response.to.have.status(200);",
+        "  const patients = pm.response.json();",
+        "  pm.expect(patients.length).to.eql(1);",
+        "  pm.expect(patients[0].familyName).to.eql('Lim');",
+        "});"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/patients" }
+    }
+  ]
+}
