@@ -90,9 +90,8 @@ export async function handleAdtMessage(
     }
   }
 
-  const matches = await patients.search({ identifier: input.mrn });
-  const existing = matches[0];
-  if (existing === undefined) {
+  const existing = await patients.findByMrn(input.mrn);
+  if (existing === null) {
     throw new Hl7ApplicationError(
       `Patient with MRN ${input.mrn} was not found`,
     );
