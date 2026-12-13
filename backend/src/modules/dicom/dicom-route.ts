@@ -122,6 +122,7 @@ export function createDicomUploadRouter(options: DicomUploadOptions): Router {
         next(mapped);
         return;
       }
+      mapped.logged = true;
       // record() never rejects.
       void recordUpload(logs, "ERROR", null, mapped.message).then(() => {
         next(mapped);
@@ -167,6 +168,7 @@ export function createDicomUploadRouter(options: DicomUploadOptions): Router {
       // Unexpected errors are logged by the error middleware.
       if (mapped instanceof AppError) {
         await recordUpload(logs, "ERROR", null, mapped.message);
+        mapped.logged = true;
       }
       throw mapped;
     } finally {
