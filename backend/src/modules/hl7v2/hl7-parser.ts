@@ -31,6 +31,9 @@ function splitSegments(text: string): string[] {
 // Reads the subset of MSH, PID and PV1 used by ADT^A04 and ADT^A08
 // (docs/03, section 3.1). Structural problems throw Hl7ParseError.
 export function parseHl7Message(text: string): Hl7Message {
+  if (text.includes("\u0000")) {
+    throw new Hl7ParseError("Message must not contain a NUL character");
+  }
   const segments = splitSegments(text);
   const msh = segments[0];
   if (msh === undefined || !msh.startsWith(`MSH${FIELD_SEPARATOR}`)) {

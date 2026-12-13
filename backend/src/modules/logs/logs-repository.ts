@@ -39,6 +39,11 @@ function toLogEntry(row: LogRow): LogEntry {
   };
 }
 
+// PostgreSQL text cannot hold NUL, and a log row must not be lost to it.
+function withoutNul(value: string | null): string | null {
+  return value === null ? null : value.replaceAll("\u0000", "");
+}
+
 export function createLogsRepository(pool: Pool): LogsRepository {
   return {
     async insert(entry) {
@@ -51,8 +56,8 @@ export function createLogsRepository(pool: Pool): LogsRepository {
           entry.action,
           entry.status,
           entry.patientId,
-          entry.message,
-          entry.rawPayload,
+          withoutNul(entry.message),
+          withoutNul(entry.rawPayload),
         ],
       );
     },
