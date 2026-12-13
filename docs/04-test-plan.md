@@ -28,11 +28,25 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 | FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Passed in Phase 3 |
 | FR-20 to FR-23 | Parser, ACK, handler and route tests; Postman folder HL7 | Passed in Phase 4 |
 | FR-30 to FR-34 | DICOM tag parser unit tests with saved `dcm2json` output; upload integration test | Passed in Phase 5: parser, linking, route and integration tests; Postman folder DICOM |
-| FR-40, FR-41 | Integration tests checking that each operation writes a log | FR-41 passed in Phase 2. FR-40 partial: FHIR and HL7 v2 success and expected failures logged; FHIR validation rejections and DICOM uploads logged; 413 on /fhir and HL7 not logged.. Issue #22 stays open in Phase 6 |
+| FR-40, FR-41 | Integration tests checking that each operation writes a log | FR-41 passed in Phase 2. FR-40 passed in Phase 6: see the logging audit below |
 | FR-50 to FR-54 | Frontend smoke checklist | Pending |
 | NFR-02 | Clean-clone test following the README | Pending |
 | NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
 | End-to-end scenario | End-to-end checklist | Pending |
+
+### Logging audit (sub-phase 6.3)
+
+| Operation | Outcome | Log row |
+|---|---|---|
+| HL7 v2 message | AA or AE | `HL7V2` `ADT_A04` or `ADT_A08` |
+| HL7 v2 message | AR | `HL7V2` `HL7_PARSE_ERROR` |
+| HL7 v2 message | Body rejected (400, 413, 415) | `HL7V2` `HL7_REQUEST_REJECTED` |
+| FHIR operation | Success, or service failure (404, 409) | `FHIR` with the operation's action |
+| FHIR request | Rejected (400, 404 route, 413, 415) | `FHIR` `FHIR_REQUEST_REJECTED` |
+| DICOM upload | Success, any known failure, or rejected body | `DICOM` `STUDY_UPLOAD` |
+| Any of the above | Unexpected error | `API` `UNEXPECTED_ERROR` |
+
+Not logged by design: patient reads and validation failures on `/api/patients`, imaging study reads, log reads and the health check.
 
 ## 4. Entry and exit rules
 
