@@ -120,7 +120,7 @@ Priority uses MoSCoW: Must, Should, Could. Could items are stretch goals and are
 | NFR-01 | Runs entirely locally on Windows with Node.js, PostgreSQL and DCMTK installed; no cloud services |
 | NFR-02 | A new user can run the project by following the README in under 30 minutes |
 | NFR-03 | Typical API responses complete in under 500 ms on a local machine (DICOM upload excluded) |
-| NFR-04 | Only synthetic patient data and public sample DICOM files are used |
+| NFR-04 | Only synthetic patient data and synthetic sample DICOM files are used |
 | NFR-05 | All errors return a consistent JSON error body (FHIR routes use OperationOutcome) |
 | NFR-06 | Parsers and validators have at least 80 percent line coverage from automated tests |
 | NFR-07 | The code compiles with TypeScript strict mode and passes the linter with no errors |

@@ -44,7 +44,7 @@ Recorded versions (filled in during sub-phase 1.1 and 1.2):
 | npm | 11.5.2 | 2026-12-11 |
 | Git | 2.46.0.windows.1 | 2026-12-11 |
 | PostgreSQL | 19.0 | 2026-12-11 |
-| DCMTK | 3.7.1 (dcmdump and dcmodify, built 2026-10-15) | 2026-12-11 |
+| DCMTK | 3.7.1 (dcmdump, dcmodify and dcm2json, built 2026-10-15) | 2026-12-11 |
 | Postman | 12.33.4 | 2026-12-11 |
 
 DCMTK is found through the PATH on this machine, so the `DCMTK_PATH` environment variable is not needed here. The variable stays supported in the code for machines where DCMTK is not on the PATH (NFR-08).
@@ -70,6 +70,7 @@ Only the following are planned. Anything else needs a recorded reason here befor
 | cors | CORS headers | Frontend and API run on different ports |
 | typescript, tsx, @types/* | Language tooling | Required by the project, ADR-012 |
 | vitest, supertest | Tests | ADR-011 |
+| @vitest/coverage-v8 | Coverage report | NFR-06 cannot be measured without it |
 | eslint, prettier | Code quality | NFR-07 |
 | @eslint/js, typescript-eslint | ESLint base rules and TypeScript parser and rules | ESLint cannot read TypeScript without them; needed for the strict lint rules (NFR-07) |
 | eslint-config-prettier | Turns off ESLint rules that clash with Prettier | Avoids lint and format fighting each other |
