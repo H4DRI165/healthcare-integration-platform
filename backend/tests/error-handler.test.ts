@@ -126,6 +126,22 @@ describe("error middleware", () => {
     logSpy.mockRestore();
   });
 
+  it("awaits the integration log write before sending the response", async () => {
+    const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    let recorded = false;
+    const delayedLogs: LogsService = {
+      record: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        recorded = true;
+      },
+      list: () => Promise.resolve([]),
+    };
+    const res = await request(buildTestApp(delayedLogs)).get("/boom");
+    expect(res.status).toBe(500);
+    expect(recorded).toBe(true);
+    logSpy.mockRestore();
+  });
+
   it("does not write known errors to the integration log", async () => {
     const logs = createTestLogsService();
     const app = buildTestApp(logs);
