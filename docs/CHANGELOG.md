@@ -4,7 +4,13 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 
 ## Unreleased
 
+## v0.5.0 - 2026-12-13
+
+Phase 5: DICOM and DCMTK integration.
+
 ### Added
+- DICOM module with a DCMTK runner, `dcm2json` tag parser, and imaging study repository and service with MRN linking.
+- Migration 003 (imaging_studies) and synthetic CT and MR samples in `samples/dicom/`.
 - Shared service composition module (`compose-services.ts`) and route test helper (`test-app.ts`).
 - Migration 004 drops the unused `imaging_studies_dicom_patient_id_idx` index.
 - `loggedCall` shared log wrapper, `parseId` shared id parser, `test-config` test helper.
