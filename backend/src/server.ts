@@ -1,6 +1,12 @@
 import "dotenv/config";
 import { createApp } from "./app.js";
 import {
+  createDcmtkRunner,
+  dcm2jsonMaxBufferBytes,
+} from "./modules/dicom/dcmtk-runner.js";
+import { createImagingStudiesRepository } from "./modules/dicom/imaging-studies-repository.js";
+import { createImagingStudiesService } from "./modules/dicom/imaging-studies-service.js";
+import {
   withFhirObservationLogging,
   withFhirPatientLogging,
 } from "./modules/fhir/logged-fhir-services.js";
@@ -28,6 +34,14 @@ const app = createApp(config, pool, {
   patientsFhir: withFhirPatientLogging(patientsService, logs),
   patientsRaw: patientsService,
   observations: withFhirObservationLogging(observationsService, logs),
+  studies: createImagingStudiesService(
+    patientsService,
+    createImagingStudiesRepository(pool),
+  ),
+  dcmtk: createDcmtkRunner({
+    dcmtkPath: config.dcmtkPath,
+    maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
+  }),
   logs,
 });
 

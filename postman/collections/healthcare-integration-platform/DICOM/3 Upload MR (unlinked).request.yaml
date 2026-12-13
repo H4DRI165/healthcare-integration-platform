@@ -1,0 +1,16 @@
+$kind: http-request
+name: '3 Upload MR (unlinked)'
+method: POST
+url: '{{baseUrl}}/api/dicom/upload'
+order: 3000
+body:
+  type: formdata
+  content:
+    - key: file
+      type: file
+      src: samples/dicom/mr-study.dcm
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('201 unlinked, or 409 on rerun', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); if (pm.response.code === 201) { pm.expect(pm.response.json().patientId).to.eql(null); } });

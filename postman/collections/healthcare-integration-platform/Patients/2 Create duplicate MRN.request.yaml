@@ -1,0 +1,20 @@
+$kind: http-request
+name: '2 Create duplicate MRN'
+method: POST
+url: '{{baseUrl}}/api/patients'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"mrn":"{{mrn}}","familyName":"Tan","givenName":"Mei","birthDate":"1990-05-17","gender":"female"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('409 CONFLICT', function () {
+        pm.response.to.have.status(409);
+        pm.expect(pm.response.json().error.code).to.eql('CONFLICT');
+      });

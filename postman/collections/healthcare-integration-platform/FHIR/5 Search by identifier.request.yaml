@@ -1,0 +1,18 @@
+$kind: http-request
+name: '5 Search by identifier'
+method: GET
+url: '{{baseUrl}}/fhir/Patient?identifier={{fhirMrn}}'
+order: 5000
+queryParams:
+  - key: identifier
+    value: '{{fhirMrn}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 Bundle with exactly one match', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.total).to.eql(1);
+        pm.expect(body.entry[0].resource.id).to.eql(pm.collectionVariables.get('fhirPatientId'));
+      });

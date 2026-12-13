@@ -1,0 +1,15 @@
+$kind: http-request
+name: '5 Get patient'
+method: GET
+url: '{{baseUrl}}/api/patients/{{patientId}}'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 and same patient', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('patientId')));
+        pm.expect(body.mrn).to.eql(pm.collectionVariables.get('mrn'));
+      });

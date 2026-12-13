@@ -1,0 +1,10 @@
+$kind: http-request
+name: '8 Get study'
+method: GET
+url: '{{baseUrl}}/api/imaging-studies/{{studyId}}'
+order: 8000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 with metadata', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().metadata).to.be.an('object'); });

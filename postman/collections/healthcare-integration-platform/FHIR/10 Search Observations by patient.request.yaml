@@ -1,0 +1,18 @@
+$kind: http-request
+name: '10 Search Observations by patient'
+method: GET
+url: '{{baseUrl}}/fhir/Observation?patient={{fhirPatientId}}'
+order: 10000
+queryParams:
+  - key: patient
+    value: '{{fhirPatientId}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 Bundle with at least one Observation', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.resourceType).to.eql('Bundle');
+        pm.expect(body.total).to.be.at.least(1);
+      });

@@ -132,7 +132,7 @@ Goal: upload a DICOM file, read its metadata with DCMTK, store it and link it to
 | 5.4 | DCMTK runner using `execFile`: timeout, error handling, missing-tool message | Hard | Done | A unit-tested runner returns output or a clear error; no shell is used |
 | 5.5 | Tag parser with saved-output fixtures | Hard | Done | Tests pass for every tag in `03-data-model-and-api.md` section 3.3 and for missing tags |
 | 5.6 | Migration 003 (imaging_studies), study service, MRN linking | Medium | Done | A matching MRN links the study; no match stores it unlinked and flagged |
-| 5.7 | Upload endpoint (multer, size limit, `DICM` check, temp file handling), list and get endpoints, logging | Hard | Not started | FR-30 to FR-34 pass; invalid files give a clear 400 or 422 |
+| 5.7 | Upload endpoint (multer, size limit, `DICM` check, temp file handling), list and get endpoints, logging | Hard | Done | FR-30 to FR-34 pass; invalid files give a clear 400 or 422 |
 
 Exit gate: FR-30 to FR-34 verified; tag `v0.5.0`.
 

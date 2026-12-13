@@ -9,6 +9,7 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 - `loggedCall` shared log wrapper, `parseId` shared id parser, `test-config` test helper.
 - DCMTK error mapper that keeps stderr and paths out of client responses.
 - 413 for oversized request bodies.
+- `POST /api/dicom/upload`, `GET /api/imaging-studies` and `GET /api/imaging-studies/{id}`, with `DICOM` upload logging and a Postman DICOM folder.
 
 ### Changed
 - `server.ts` listens on `127.0.0.1` only (ADR-010).

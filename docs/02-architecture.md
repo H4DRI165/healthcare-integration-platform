@@ -18,7 +18,7 @@ The system is a monolith: one React single-page application, one Node.js and Exp
                         |  HTTP (JSON, text, multipart)
                         v
               +---------------------+       +-----------------+
-              |  Express API        |------>|  DCMTK (dcmdump,|
+              |  Express API        |------>|  DCMTK (dcm2json,|
               |  (Node + TypeScript)|  exec |  dcmodify, ...) |
               +---------------------+       +-----------------+
                         |
@@ -72,7 +72,7 @@ healthcare-integration-platform/
 
 **FHIR Patient create.** Client posts JSON. The validator checks the rules in `03-data-model-and-api.md` section 3.2. The converter maps the resource to the internal patient shape. The patients service stores it. The response returns the stored patient as FHIR JSON with status 201.
 
-**DICOM upload.** Client uploads a file. The file is saved to a temporary folder with a generated name. The DCMTK runner starts `dcmdump` with the file path as an argument (never through a shell). The parser reads the tags. The study service finds the patient by MRN and stores the study. A log record is written. The file is kept in a `storage` folder only if the study is stored; otherwise it is deleted.
+**DICOM upload.** Client uploads a file. The file is saved to a temporary folder with a generated name. The route checks the `DICM` marker, then the DCMTK runner starts `dcm2json` with the file path as an argument (never through a shell). The parser reads the tags. The study service finds the patient by MRN and stores the study. A log record is written. The file is kept in a `storage` folder only if the study is stored; otherwise it is deleted.
 
 ## 6. Error handling
 

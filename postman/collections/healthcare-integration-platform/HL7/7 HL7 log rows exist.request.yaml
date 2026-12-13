@@ -1,0 +1,25 @@
+$kind: http-request
+name: '7 HL7 log rows exist'
+method: GET
+url: '{{baseUrl}}/api/logs?source=HL7V2'
+order: 7000
+queryParams:
+  - key: source
+    value: HL7V2
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('HL7 rows include success and error outcomes', function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows.length).to.be.above(0);
+        pm.expect(rows.every(function (r) { return r.source === 'HL7V2'; })).to.eql(true);
+        const actions = rows.map(function (r) { return r.action; });
+        pm.expect(actions).to.include('ADT_A04');
+        pm.expect(actions).to.include('ADT_A08');
+        pm.expect(actions).to.include('HL7_PARSE_ERROR');
+        const statuses = rows.map(function (r) { return r.status; });
+        pm.expect(statuses).to.include('SUCCESS');
+        pm.expect(statuses).to.include('ERROR');
+      });

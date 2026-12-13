@@ -1,0 +1,16 @@
+$kind: http-request
+name: '3 Filter source FHIR'
+method: GET
+url: '{{baseUrl}}/api/logs?source=FHIR'
+order: 3000
+queryParams:
+  - key: source
+    value: FHIR
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 and only FHIR rows', function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().every(function (r) { return r.source === 'FHIR'; })).to.eql(true);
+      });

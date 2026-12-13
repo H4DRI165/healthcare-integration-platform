@@ -1,0 +1,19 @@
+$kind: http-request
+name: '13 FHIR log rows exist'
+method: GET
+url: '{{baseUrl}}/api/logs?source=FHIR'
+order: 13000
+queryParams:
+  - key: source
+    value: FHIR
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('FHIR rows include the patient create', function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows.length).to.be.above(0);
+        pm.expect(rows.every(function (r) { return r.source === 'FHIR'; })).to.eql(true);
+        pm.expect(rows.map(function (r) { return r.action; })).to.include('FHIR_PATIENT_CREATE');
+      });

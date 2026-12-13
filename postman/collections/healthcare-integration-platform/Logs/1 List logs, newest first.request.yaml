@@ -1,0 +1,17 @@
+$kind: http-request
+name: '1 List logs, newest first'
+method: GET
+url: '{{baseUrl}}/api/logs'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200 and newest row first', function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows.length).to.be.above(0);
+        for (let i = 1; i < rows.length; i += 1) {
+          pm.expect(rows[i - 1].id).to.be.at.least(rows[i].id);
+        }
+      });

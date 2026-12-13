@@ -1,0 +1,13 @@
+$kind: http-request
+name: '12 Delete second patient again'
+method: DELETE
+url: '{{baseUrl}}/api/patients/{{patientId2}}'
+order: 12000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('404 NOT_FOUND', function () {
+        pm.response.to.have.status(404);
+        pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');
+      });

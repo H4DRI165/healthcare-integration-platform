@@ -1,0 +1,16 @@
+$kind: http-request
+name: '4 Upload CT again'
+method: POST
+url: '{{baseUrl}}/api/dicom/upload'
+order: 4000
+body:
+  type: formdata
+  content:
+    - key: file
+      type: file
+      src: samples/dicom/ct-study.dcm
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('409', function () { pm.response.to.have.status(409); });

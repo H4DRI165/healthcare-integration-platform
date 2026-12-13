@@ -3,6 +3,12 @@ import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
 import {
+  createDcmtkRunner,
+  dcm2jsonMaxBufferBytes,
+} from "../../src/modules/dicom/dcmtk-runner.js";
+import { createImagingStudiesRepository } from "../../src/modules/dicom/imaging-studies-repository.js";
+import { createImagingStudiesService } from "../../src/modules/dicom/imaging-studies-service.js";
+import {
   withFhirObservationLogging,
   withFhirPatientLogging,
 } from "../../src/modules/fhir/logged-fhir-services.js";
@@ -39,6 +45,14 @@ function buildApp(): Express {
     patientsFhir: withFhirPatientLogging(core, logs),
     patientsRaw: core,
     observations: withFhirObservationLogging(observations, logs),
+    studies: createImagingStudiesService(
+      core,
+      createImagingStudiesRepository(pool),
+    ),
+    dcmtk: createDcmtkRunner({
+      dcmtkPath: null,
+      maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
+    }),
     logs,
   });
 }

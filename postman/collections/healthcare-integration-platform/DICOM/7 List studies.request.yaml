@@ -1,0 +1,10 @@
+$kind: http-request
+name: '7 List studies'
+method: GET
+url: '{{baseUrl}}/api/imaging-studies'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('CT study listed', function () { pm.response.to.have.status(200); const ct = pm.response.json().find(function (s) { return s.studyInstanceUid === '1.2.826.0.1.3680043.10.5432.1'; }); pm.expect(ct).to.not.eql(undefined); pm.collectionVariables.set('studyId', ct.id); });

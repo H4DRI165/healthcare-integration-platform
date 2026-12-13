@@ -1,0 +1,16 @@
+$kind: http-request
+name: '2 Upload CT (linked)'
+method: POST
+url: '{{baseUrl}}/api/dicom/upload'
+order: 2000
+body:
+  type: formdata
+  content:
+    - key: file
+      type: file
+      src: samples/dicom/ct-study.dcm
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('201 linked, or 409 on rerun', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); if (pm.response.code === 201) { pm.expect(pm.response.json().patientId).to.be.a('number'); } });
