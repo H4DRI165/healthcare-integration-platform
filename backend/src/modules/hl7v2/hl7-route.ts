@@ -29,7 +29,14 @@ export function createHl7Router(options: Hl7RouterOptions): Router {
 
   router.post(
     "/messages",
-    express.text({ type: ["text/plain", "application/hl7-v2"] }),
+    express.text({
+      type: [
+        "text/plain",
+        "application/hl7-v2",
+        "application/hl7-v2+er7",
+        "x-application/hl7-v2+er7",
+      ],
+    }),
     async (req, res) => {
       const raw = typeof req.body === "string" ? req.body : "";
       const fallbackControlId = bestEffortControlId(raw);
