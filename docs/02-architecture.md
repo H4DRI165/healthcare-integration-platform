@@ -1,32 +1,32 @@
 # Architecture, Decisions and Security
 
-Version 0.2 | 11 December 2026 | Status: Approved
+Version 0.3 | 14 December 2026 | Status: Approved
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
 ## 1. Architecture summary
 
-The system is a monolith: one React single-page application, one Node.js and Express API process and one PostgreSQL database. DCMTK runs as external command-line programs started by the API. External systems (a registration system sending HL7 v2, a FHIR client, a DICOM source) are simulated with Postman, sample files and small scripts.
+The system is a monolith: one Node.js and Express API process and one PostgreSQL database, with a React single-page application planned for Phase 7. The API runs the DCMTK tool `dcm2json` as an external command-line program. External systems (a registration system sending HL7 v2, a FHIR client, a DICOM source) are simulated with Postman and sample files.
 
 ## 2. System context
 
+```mermaid
+flowchart TD
+  client["Postman and scripts<br/>(HL7 v2, FHIR, DICOM)"]
+  browser["React dashboard<br/>(Phase 7)"]
+  api["Express API<br/>(Node and TypeScript)"]
+  dcmtk["DCMTK dcm2json"]
+  db[("PostgreSQL")]
+  files["tmp and storage folders"]
+
+  client -->|"HTTP: JSON, text, multipart"| api
+  browser -.->|"HTTP: /api"| api
+  api -->|"execFile"| dcmtk
+  api --> db
+  api --> files
 ```
-  Postman / scripts            Browser (React dashboard)
-  (HL7 v2, FHIR, DICOM)                  |
-          |                              |
-          +-------------+----------------+
-                        |  HTTP (JSON, text, multipart)
-                        v
-              +---------------------+       +-----------------+
-              |  Express API        |------>|  DCMTK (dcm2json,|
-              |  (Node + TypeScript)|  exec |  dcmodify, ...) |
-              +---------------------+       +-----------------+
-                        |
-                        v
-                 +---------------+
-                 |  PostgreSQL   |
-                 +---------------+
-```
+
+`dcmodify` and `dcmdump` are used by hand to prepare and inspect sample files. The API does not run them.
 
 ## 3. Backend module structure
 
@@ -37,50 +37,141 @@ The backend is one deployable unit organized into modules. Each module has a cle
 | `patients` | Patient CRUD and the shared patient service used by every other module |
 | `fhir` | FHIR routes, validation and conversion between FHIR JSON and database rows |
 | `hl7v2` | HL7 v2 parser, ACK builder and ADT handler |
-| `dicom` | Upload handling, DCMTK runner, output parser and study service |
+| `dicom` | Upload handling, DCMTK runner, tag parser and study service |
 | `logs` | Integration log writer and reader |
-| `shared` | Configuration, database pool, error types and error-handling middleware |
+| `shared` | Configuration, database pool, migrations, error types, error-handling middleware and health route |
 
-Within a module, three simple layers apply: a route file (HTTP only), a service file (business rules) and a repository file (SQL only). No further layering or design patterns are used. HL7, FHIR and DICOM code never touch each other directly: all three call the `patients` service, which keeps one rule set for creating and updating patients.
+Within a module, three simple layers apply: a route file (HTTP only), a service file (business rules) and a repository file (SQL only). HL7, FHIR and DICOM code never touch each other directly: all three call the `patients` service, which keeps one rule set for patient identity.
+
+`compose-services.ts` wires repositories, services and logging wrappers in one place, so the server and the tests use the same wiring.
 
 ## 4. Repository layout
 
 ```
 healthcare-integration-platform/
-  docs/                  this documentation set, plus diagrams
+  docs/                  this documentation set (diagrams are inline Mermaid)
   backend/
     src/
-      modules/ (patients, fhir, hl7v2, dicom, logs)
+      modules/           patients, fhir, hl7v2, dicom, logs
       shared/
       app.ts             Express app setup
+      compose-services.ts  service wiring
+      migrate.ts         applies the SQL migrations
       server.ts          starts the server
-    tests/
+    tests/               unit, route and integration tests
     sql/                 numbered migration scripts
-  frontend/
-    src/ (pages, components, api)
+  frontend/              built in Phase 7
   samples/
     hl7/                 hand-written synthetic ADT messages
     fhir/                example Patient and Observation JSON
     dicom/               synthetic sample DICOM files
-  postman/               exported Postman collection
+  postman/               request collections and the end-to-end scenario
   README.md
 ```
 
 ## 5. Key flows
 
-**HL7 v2 ADT^A04.** Client posts text. The HL7 route passes it to the parser. The parser returns a structured message or an error (ACK AR). The ADT handler calls the patients service. The result is turned into an ACK (AA or AE). A log record is written in every case.
+### 5.1 HL7 v2 ADT message
 
-**FHIR Patient create.** Client posts JSON. The validator checks the rules in `03-data-model-and-api.md` section 3.2. The converter maps the resource to the internal patient shape. The patients service stores it. The response returns the stored patient as FHIR JSON with status 201.
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant R as HL7 route
+  participant H as Parser and ADT handler
+  participant P as Patients service
+  participant L as Logs service
 
-**DICOM upload.** Client uploads a file. The file is saved to a temporary folder with a generated name. The route checks the `DICM` marker, then the DCMTK runner starts `dcm2json` with the file path as an argument (never through a shell). The parser reads the tags. The study service finds the patient by MRN and stores the study. A log record is written. The file is kept in a `storage` folder only if the study is stored; otherwise it is deleted.
+  C->>R: POST /api/hl7/messages (text)
+  R->>H: parse and apply
+  alt cannot be parsed or unsupported type
+    H-->>R: parse error
+    R->>L: HL7_PARSE_ERROR, ERROR
+    R-->>C: 200, ACK AR
+  else valid message
+    H->>P: A04 create, or A08 find by MRN and update
+    alt cannot be applied
+      H-->>R: application error
+      R->>L: ADT_A04 or ADT_A08, ERROR
+      R-->>C: 200, ACK AE
+    else applied
+      R->>L: ADT_A04 or ADT_A08, SUCCESS
+      R-->>C: 200, ACK AA
+    end
+  end
+```
+
+### 5.2 FHIR Patient create
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant R as FHIR route
+  participant W as Logging wrapper
+  participant P as Patients service
+  participant E as Error middleware
+  participant L as Logs service
+
+  C->>R: POST /fhir/Patient
+  R->>R: validate and convert
+  alt invalid resource
+    R->>E: validation error
+    E->>L: FHIR_REQUEST_REJECTED, ERROR
+    E-->>C: 400, OperationOutcome
+  else valid resource
+    R->>W: create
+    W->>P: create
+    alt duplicate MRN
+      P-->>W: conflict
+      W->>L: FHIR_PATIENT_CREATE, ERROR
+      W->>E: conflict
+      E-->>C: 409, OperationOutcome
+    else stored
+      P-->>W: patient
+      W->>L: FHIR_PATIENT_CREATE, SUCCESS
+      R-->>C: 201, Location, FHIR Patient
+    end
+  end
+```
+
+Observation create follows the same shape. The observations service first checks that the patient exists, and returns 404 if not.
+
+### 5.3 DICOM upload
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant R as Upload route
+  participant D as DCMTK runner and tag parser
+  participant S as Study service
+  participant P as Patients service
+  participant L as Logs service
+
+  C->>R: POST /api/dicom/upload (multipart)
+  R->>R: save to tmp under a generated name
+  R->>R: check the DICM marker
+  R->>D: dcm2json and read tags
+  R->>R: copy to storage
+  R->>S: store study
+  S->>P: find patient by MRN
+  S-->>R: study, linked or unlinked
+  R->>R: delete tmp file
+  R->>L: STUDY_UPLOAD, SUCCESS
+  R-->>C: 201, study JSON
+```
+
+On any known failure the route writes a `STUDY_UPLOAD` ERROR row, deletes the temporary file and any stored copy, and returns 400, 409, 422 or 500.
+
+### 5.4 Request rejected before a handler
+
+A body that is too large, has an unknown charset or is broken JSON never reaches its handler. The error middleware writes one ERROR row for FHIR, HL7 v2 and DICOM upload requests, then returns the 4xx status. `/fhir` answers with an OperationOutcome, all other paths with the standard JSON error body.
 
 ## 6. Error handling
 
-One error-handling middleware converts known error types (validation, not found, conflict, DCMTK failure) into HTTP status codes and a consistent JSON body. FHIR routes use OperationOutcome. HL7 routes return ACK messages. A request rejected before a message can be read (too large, unknown charset, broken JSON) returns the standard JSON error body instead. Unexpected errors return 500 with no internal details and are written to the integration log.
+One error-handling middleware turns known errors (validation, not found, conflict, unprocessable file, DCMTK unavailable, rejected request, input that cannot be stored) into an HTTP status and a consistent body. FHIR routes use OperationOutcome. HL7 routes return ACK messages. A request rejected before a message can be read (too large, unknown charset, broken JSON) returns the standard JSON error body instead. Unexpected errors return 500 with no internal details and are written to the integration log with source `API`.
 
 ## 7. Frontend architecture
 
-A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints.
+Planned for Phase 7. A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints.
 
 ## 8. Architecture Decision Records
 
@@ -107,8 +198,9 @@ This project holds no real patient data and does not aim to be secure enough for
 
 - Only synthetic patients are created. Sample DICOM files are hand-built synthetic files, not downloads from public test sets, and are inspected with `dcmdump` before use. Postman and sample files never contain real data.
 - The README carries a clear notice: educational project, not for clinical use, not for real data.
+- The server listens on `127.0.0.1` only.
 - DCMTK is started with `execFile` and an argument array. Uploaded file names are never used on disk; a generated name is used instead.
-- Upload limits: maximum file size (for example 50 MB) and a DICOM check (the `DICM` marker at byte 128).
+- Upload limits: maximum file size (`UPLOAD_MAX_MB`) and a DICOM check (the `DICM` marker at byte 128).
 - All SQL uses parameterized queries. No string concatenation of user input.
 - Secrets (database password) live in a `.env` file that is excluded from Git by `.gitignore`; a `.env.example` is committed instead.
 - Raw payloads stored in `integration_logs` are synthetic; real systems would not store them in clear text.

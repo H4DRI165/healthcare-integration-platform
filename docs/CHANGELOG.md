@@ -2,7 +2,13 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
-## Unreleased
+## v0.6.0 - 2026-12-14
+
+Phase 6: end-to-end integration.
+
+### Added
+- End-to-end scenario collection and checklist.
+- Logging audit table and architecture flow diagrams.
 
 ### Fixed
 - Rejected HL7 v2, DICOM and FHIR request bodies now write a log row (FR-40).

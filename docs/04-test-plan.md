@@ -1,6 +1,6 @@
 # Test Plan and Traceability
 
-Version 0.4 | 12 December 2026 | Status: Approved (results are added as phases complete)
+Version 0.5 | 14 December 2026 | Status: Approved (results are added as phases complete)
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -9,30 +9,32 @@ Part of the Healthcare Integration Platform documentation set. See `00-index-and
 | Level | Scope | Tool |
 |---|---|---|
 | Unit | HL7 parser, ACK builder, FHIR validator and converters, DICOM output parser | Vitest |
-| Integration | Express routes against a test PostgreSQL database | Vitest and Supertest |
-| API manual and regression | Full request collection, including the end-to-end scenario | Postman collection with tests |
+| Route | Express routes with in-memory repositories | Vitest and Supertest |
+| Integration | Repositories and API against a test PostgreSQL database | Vitest and Supertest |
+| API manual and regression | Request collection in `postman/` | Postman and Newman |
 | Frontend smoke | Each page loads and shows data | Manual checklist; optional component tests |
-| End-to-end scenario | The scenario in `01-charter-and-prd.md` section 2.7, run manually from a clean database | Checklist in `docs/` |
+| End-to-end scenario | The scenario in `01-charter-and-prd.md` section 2.7, from a clean database | `07-end-to-end-checklist.md` and Newman |
 
 ## 2. Test data
 
-Hand-written HL7 messages (valid and invalid), FHIR JSON examples (valid and invalid) and two synthetic DICOM files adjusted with `dcmodify`. All data is synthetic.
+Hand-written HL7 messages (valid and invalid), FHIR JSON examples and two synthetic DICOM files adjusted with `dcmodify`. All data is synthetic.
 
 ## 3. Traceability
 
-Each requirement is linked to a test. The Result column is filled in as phases complete.
+Each requirement is linked to a test. The Result column is filled in as phases complete. Test files are in `backend/tests/`.
 
 | Requirement | Verified by | Result |
 |---|---|---|
-| FR-01 to FR-05 | Integration tests on `/api/patients`; Postman folder Patients | Passed in Phase 2; FR-04 (delete blocked by observations) verified in Phase 3 |
-| FR-10 to FR-16 | Validator unit tests; integration tests on `/fhir`; Postman folder FHIR | Passed in Phase 3 |
-| FR-20 to FR-23 | Parser, ACK, handler and route tests; Postman folder HL7 | Passed in Phase 4 |
-| FR-30 to FR-34 | DICOM tag parser unit tests with saved `dcm2json` output; upload integration test | Passed in Phase 5: parser, linking, route and integration tests; Postman folder DICOM |
-| FR-40, FR-41 | Integration tests checking that each operation writes a log | FR-41 passed in Phase 2. FR-40 passed in Phase 6: see the logging audit below |
+| FR-01 to FR-05 | `patient-validation`, `patients-route`, `integration/patients-repository`, `integration/patients-api`; Postman folder Patients | Passed in Phase 2; FR-04 (delete blocked) verified in Phase 3 |
+| FR-10 to FR-16 | `fhir-patient`, `fhir-patient-route`, `fhir-observation`, `fhir-observation-route`, `error-paths`, `integration/observations-repository`; Postman folder FHIR | Passed in Phase 3; date and content type fixes passed in Phase 6 |
+| FR-20 to FR-23 | `hl7-parser`, `hl7-ack`, `hl7-adt-handler`, `hl7-route`, `error-paths`; Postman folder HL7 | Passed in Phase 4; content type fix passed in Phase 6 |
+| FR-30 to FR-34 | `dcmtk-runner`, `dcmtk-error-mapper`, `dicom-tag-parser`, `imaging-studies-service`, `dicom-route`, `integration/imaging-studies-repository`, `integration/dicom-api`; Postman folder DICOM | Passed in Phase 5 |
+| FR-40 | `fhir-logging`, `hl7-route`, `dicom-route`, `integration-logging`, `integration/nul-character` | Passed in Phase 6: see the logging audit below |
+| FR-41 | `log-validation`, `logs-route`, `integration/logs-repository`; Postman folder Logs | Passed in Phase 2 |
 | FR-50 to FR-54 | Frontend smoke checklist | Pending |
 | NFR-02 | Clean-clone test following the README | Pending |
 | NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
-| End-to-end scenario | End-to-end checklist | Pending |
+| End-to-end scenario | `07-end-to-end-checklist.md`; `postman/e2e-scenario.postman_collection.json` | Passed in Phase 6 through the API; dashboard view pending Phase 7 |
 
 ### Logging audit (sub-phase 6.3)
 
@@ -61,3 +63,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | 2026-12-12 | Phase 2 and 3 closeout | Vitest, lint, typecheck, Prettier | 139 tests in 17 files | 0 | Full suite re-run after the Prettier line-ending setting; lint, typecheck and format check pass |
 | 2026-12-12 | Phase 4 | Vitest unit, route and integration; Postman HL7 and whole collection | 173 tests in 21 files | 0 | Newman ran 40 requests with 40 passing assertions, including the 7-request HL7 folder |
 | 2026-12-13 | Phase 5 | Vitest unit, route and integration; lint, typecheck, Prettier; Postman whole collection | All Vitest files; 49 Newman requests | 0 | Includes the 9-request DICOM folder |
+| 2026-12-14 | Phase 6 | Vitest, lint, typecheck, Prettier; end-to-end Newman collection | All Vitest files and scenario requests | 0 | Scenario run from a clean database |

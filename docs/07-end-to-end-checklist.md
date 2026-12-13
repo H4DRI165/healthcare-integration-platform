@@ -28,13 +28,13 @@ npx newman run postman/e2e-scenario.postman_collection.json -e postman/local.pos
 
 | Step | Action | Expected | Result |
 |---|---|---|---|
-| 0 | Check health and empty tables | Database ok; no patients, studies or logs | |
-| 1 | Send ADT^A04 for `MRN0001` | ACK AA; one patient | |
-| 2 | `GET /fhir/Patient/{id}` | Same patient as FHIR JSON | |
-| 3 | `POST /fhir/Observation` (body weight) | 201; linked to the patient | |
-| 4 | Upload `samples/dicom/ct-study.dcm` | 201; linked by MRN | |
-| 5 | Send ADT^A08 with family name Lim | ACK AA; FHIR read shows Lim | |
-| 6 | Read demographics, observations, studies and logs through the API | Updated data; seven log rows in step order | |
-| 7 | Repeat step 1 | ACK AE; error row logged; patient unchanged | |
+| 0 | Check health and empty tables | Database ok; no patients, studies or logs | Passed |
+| 1 | Send ADT^A04 for `MRN0001` | ACK AA; one patient | Passed |
+| 2 | `GET /fhir/Patient/{id}` | Same patient as FHIR JSON | Passed |
+| 3 | `POST /fhir/Observation` (body weight) | 201; linked to the patient | Passed |
+| 4 | Upload `samples/dicom/ct-study.dcm` | 201; linked by MRN | Passed |
+| 5 | Send ADT^A08 with family name Lim | ACK AA; FHIR read shows Lim | Passed |
+| 6 | Read demographics, observations, studies and logs through the API | Updated data; seven log rows in step order | Passed |
+| 7 | Repeat step 1 | ACK AE; error row logged; patient unchanged | Passed |
 
 Step 6 names the dashboard, which is built in Phase 7. In Phase 6 it is verified through the API. The dashboard view is checked again after Phase 7.
