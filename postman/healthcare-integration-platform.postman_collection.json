@@ -1218,6 +1218,97 @@
         }
       ]
     },
+        {
+      "name": "DICOM",
+      "item": [
+        {
+          "name": "1 Ensure patient MRN0001",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('created or already there', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"mrn\":\"MRN0001\",\"familyName\":\"Tan\",\"givenName\":\"Mei\",\"birthDate\":\"1990-05-17\",\"gender\":\"female\"}" },
+            "url": { "raw": "{{baseUrl}}/api/patients", "host": ["{{baseUrl}}"], "path": ["api", "patients"] }
+          }
+        },
+        {
+          "name": "2 Upload CT (linked)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 linked, or 409 on rerun', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); if (pm.response.code === 201) { pm.expect(pm.response.json().patientId).to.be.a('number'); } });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "samples/dicom/ct-study.dcm" }] },
+            "url": { "raw": "{{baseUrl}}/api/dicom/upload", "host": ["{{baseUrl}}"], "path": ["api", "dicom", "upload"] }
+          }
+        },
+        {
+          "name": "3 Upload MR (unlinked)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 unlinked, or 409 on rerun', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); if (pm.response.code === 201) { pm.expect(pm.response.json().patientId).to.eql(null); } });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "samples/dicom/mr-study.dcm" }] },
+            "url": { "raw": "{{baseUrl}}/api/dicom/upload", "host": ["{{baseUrl}}"], "path": ["api", "dicom", "upload"] }
+          }
+        },
+        {
+          "name": "4 Upload CT again",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409', function () { pm.response.to.have.status(409); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "samples/dicom/ct-study.dcm" }] },
+            "url": { "raw": "{{baseUrl}}/api/dicom/upload", "host": ["{{baseUrl}}"], "path": ["api", "dicom", "upload"] }
+          }
+        },
+        {
+          "name": "5 Upload a non-DICOM file",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('422', function () { pm.response.to.have.status(422); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": "samples/fhir/patient.json" }] },
+            "url": { "raw": "{{baseUrl}}/api/dicom/upload", "host": ["{{baseUrl}}"], "path": ["api", "dicom", "upload"] }
+          }
+        },
+        {
+          "name": "6 Upload without a file",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('400', function () { pm.response.to.have.status(400); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/dicom/upload", "host": ["{{baseUrl}}"], "path": ["api", "dicom", "upload"] }
+          }
+        },
+        {
+          "name": "7 List studies",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('CT study listed', function () { pm.response.to.have.status(200); const ct = pm.response.json().find(function (s) { return s.studyInstanceUid === '1.2.826.0.1.3680043.10.5432.1'; }); pm.expect(ct).to.not.eql(undefined); pm.collectionVariables.set('studyId', ct.id); });"] } }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/imaging-studies", "host": ["{{baseUrl}}"], "path": ["api", "imaging-studies"] }
+          }
+        },
+        {
+          "name": "8 Get study",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 with metadata', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().metadata).to.be.an('object'); });"] } }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/imaging-studies/{{studyId}}", "host": ["{{baseUrl}}"], "path": ["api", "imaging-studies", "{{studyId}}"] }
+          }
+        },
+        {
+          "name": "9 DICOM log rows",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('DICOM rows exist', function () { pm.response.to.have.status(200); const rows = pm.response.json(); pm.expect(rows.length).to.be.above(0); pm.expect(rows.every(function (r) { return r.source === 'DICOM'; })).to.eql(true); });"] } }],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/logs?source=DICOM", "host": ["{{baseUrl}}"], "path": ["api", "logs"], "query": [{ "key": "source", "value": "DICOM" }] }
+          }
+        }
+      ]
+    },
     {
       "name": "Logs",
       "item": [

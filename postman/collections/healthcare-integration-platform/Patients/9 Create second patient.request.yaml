@@ -1,0 +1,20 @@
+$kind: http-request
+name: '9 Create second patient'
+method: POST
+url: '{{baseUrl}}/api/patients'
+order: 9000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"mrn":"{{mrn2}}","familyName":"Ong","givenName":"Wei","birthDate":"1985-11-02","gender":"male"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('201 and id saved', function () {
+        pm.response.to.have.status(201);
+        pm.collectionVariables.set('patientId2', pm.response.json().id);
+      });

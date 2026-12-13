@@ -1,0 +1,16 @@
+$kind: http-request
+name: '5 Limit 1'
+method: GET
+url: '{{baseUrl}}/api/logs?limit=1'
+order: 5000
+queryParams:
+  - key: limit
+    value: '1'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('exactly one row', function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().length).to.eql(1);
+      });

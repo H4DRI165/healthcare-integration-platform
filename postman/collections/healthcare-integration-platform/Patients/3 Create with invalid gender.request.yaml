@@ -1,0 +1,22 @@
+$kind: http-request
+name: '3 Create with invalid gender'
+method: POST
+url: '{{baseUrl}}/api/patients'
+order: 3000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"mrn":"{{mrn}}","familyName":"Tan","givenName":"Mei","birthDate":"1990-05-17","gender":"x"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('400 with a gender detail', function () {
+        pm.response.to.have.status(400);
+        const error = pm.response.json().error;
+        pm.expect(error.code).to.eql('VALIDATION_ERROR');
+        pm.expect(error.details.map(function (d) { return d.field; })).to.include('gender');
+      });

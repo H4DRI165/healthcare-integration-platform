@@ -1,0 +1,29 @@
+$kind: http-request
+name: '1 Create FHIR Patient'
+method: POST
+url: '{{baseUrl}}/fhir/Patient'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"resourceType":"Patient","identifier":[{"system":"http://hospital.example.org/mrn","value":"{{fhirMrn}}"}],"name":[{"family":"Tan","given":["Mei"]}],"gender":"female","birthDate":"1990-05-17"}
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.collectionVariables.set('fhirMrn', 'FHIR' + Date.now());
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('201, Location and FHIR Patient', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.headers.get('Location')).to.match(/^\/fhir\/Patient\/\d+$/);
+        const body = pm.response.json();
+        pm.expect(body.resourceType).to.eql('Patient');
+        pm.expect(body.id).to.be.a('string');
+        pm.expect(body.identifier[0].value).to.eql(pm.collectionVariables.get('fhirMrn'));
+        pm.collectionVariables.set('fhirPatientId', body.id);
+      });

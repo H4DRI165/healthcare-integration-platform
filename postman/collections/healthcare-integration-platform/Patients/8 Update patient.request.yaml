@@ -1,0 +1,22 @@
+$kind: http-request
+name: '8 Update patient'
+method: PUT
+url: '{{baseUrl}}/api/patients/{{patientId}}'
+order: 8000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"mrn":"{{mrn}}","familyName":"Lim","givenName":"Mei","birthDate":"1990-05-17","gender":"female"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('200, new family name, updatedAt after createdAt', function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.familyName).to.eql('Lim');
+        pm.expect(Date.parse(body.updatedAt)).to.be.above(Date.parse(body.createdAt));
+      });

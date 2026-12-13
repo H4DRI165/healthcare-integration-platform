@@ -1,0 +1,17 @@
+$kind: http-request
+name: '1 Ensure patient MRN0001'
+method: POST
+url: '{{baseUrl}}/api/patients'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: text
+  content: |-
+    {"mrn":"MRN0001","familyName":"Tan","givenName":"Mei","birthDate":"1990-05-17","gender":"female"}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('created or already there', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });

@@ -1,0 +1,22 @@
+$kind: http-request
+name: '11 Observation for unknown patient'
+method: POST
+url: '{{baseUrl}}/fhir/Observation'
+order: 11000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {"resourceType":"Observation","status":"final","code":{"coding":[{"system":"http://loinc.org","code":"29463-7"}]},"subject":{"reference":"Patient/2147483647"},"valueQuantity":{"value":68.5,"unit":"kg"}}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('404 OperationOutcome', function () {
+        pm.response.to.have.status(404);
+        const body = pm.response.json();
+        pm.expect(body.resourceType).to.eql('OperationOutcome');
+        pm.expect(body.issue[0].code).to.eql('not-found');
+      });
