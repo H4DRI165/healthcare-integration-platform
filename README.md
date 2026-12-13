@@ -6,7 +6,7 @@ A small full-stack learning project that shows how healthcare systems exchange p
 
 ## Status
 
-Work in progress. Current phase: Phase 4 (HL7 v2 integration). See [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md) for progress.
+Work in progress. Phases 0 to 5 are done. Next: Phase 6 (end-to-end integration). See [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md) for progress.
 
 ## Planned tech stack
 

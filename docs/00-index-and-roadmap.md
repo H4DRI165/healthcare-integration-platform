@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.10 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), sub-phases 5.1 to 5.6 done, 5.7 next
+Version 0.10 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), all sub-phases 5.1 to 5.7 done, Phase 6 next
 
 ## 1. Document index
 
@@ -44,7 +44,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 2 | Backend and database | Medium | 6 | 10 to 16 | `v0.2.0` | Done |
 | 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Done |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Done |
-| 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | In progress |
+| 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Not started |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
 | 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
@@ -243,6 +243,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 5.4 | | `dcmtk-runner` module: `dcm2json` through `execFile` with the file path as one argument, `DCMTK_PATH` support with a PATH fallback, 10 second timeout, and separate errors for missing tool, timeout, oversized output and non-zero exit; `maxBuffer` derived from `UPLOAD_MAX_MB` at 4/3 plus 1 MB. `Config` now reads `DCMTK_PATH`, `UPLOAD_MAX_MB`, `STORAGE_DIR` and `TMP_DIR` | Config gained four required variables, so nine existing test files needed the new fields; the real-`dcm2json` test needs DCMTK installed, which the project already requires (NFR-01) | None |
 | 2026-12-12 | 5.5 | | `dicom-tag-parser` maps the eight tags in `docs/03` section 3.3 to typed fields plus raw metadata; three saved `dcm2json` fixtures (CT, MR, and one with delimiters in StudyDescription); `UnprocessableError` (422) added for output that is not DICOM or lacks the Study Instance UID; 12 parser tests, full suite 198 tests in 23 files | dcm2json writes PN values as objects with an `Alphabetic` key and IS/DS values as JSON numbers, so the value reader handles both; a malformed DA becomes null while the raw value stays in metadata | None |
 | 2026-12-12 | 5.6 | | Migration 003 (`imaging_studies` with a UNIQUE Study Instance UID, an FK to patients and two indexes) applied to `hip_dev` and by the test setup to `hip_test`; imaging studies module (types, repository, service) links by MRN through a new `findByMrn` on the patients module and stores a null `patient_id` when nothing matches; duplicate Study Instance UID gives 409; 6 service tests and 5 PostgreSQL tests including the patient delete block, full suite 209 tests in 25 files | The unlinked flag is the null `patient_id`, so no extra column was added to the table in `docs/03`; a `dicom_patient_id` index was added because uploads look studies up by that value | None |
+| 2026-12-13 | 5.7 and Phase 5 closeout | | `POST /api/dicom/upload`, imaging study list and get, upload logging, route and PostgreSQL tests, Postman DICOM folder; format, lint, typecheck, tests and Newman pass | Migration 004 dropped the unused `dicom_patient_id` index; 413 on `/fhir` and HL7 is still not logged (Phase 6) | None |
 
 ## 7. Approval log
 
@@ -262,3 +263,4 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | Start of Phase 4 | Approved |
 | 2026-12-12 | Phase 4 exit gate (tag `v0.4.0`) | Approved |
 | 2026-12-12 | Start of Phase 5 | Approved |
+| 2026-12-13 | Phase 5 exit gate (tag `v0.5.0`) | Approved |

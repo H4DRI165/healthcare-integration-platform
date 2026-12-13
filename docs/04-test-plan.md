@@ -46,3 +46,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | 2026-12-11 | Phase 3 | Vitest unit and integration, Postman Health, Patients, FHIR and Logs folders | 139 tests in 17 files | 0 | Migration 002 applied to `hip_dev` and `hip_test`; Newman ran 33 requests with 33 passing assertions |
 | 2026-12-12 | Phase 2 and 3 closeout | Vitest, lint, typecheck, Prettier | 139 tests in 17 files | 0 | Full suite re-run after the Prettier line-ending setting; lint, typecheck and format check pass |
 | 2026-12-12 | Phase 4 | Vitest unit, route and integration; Postman HL7 and whole collection | 173 tests in 21 files | 0 | Newman ran 40 requests with 40 passing assertions, including the 7-request HL7 folder |
+| 2026-12-13 | Phase 5 | Vitest unit, route and integration; lint, typecheck, Prettier; Postman whole collection | All Vitest files; 49 Newman requests | 0 | Includes the 9-request DICOM folder |
