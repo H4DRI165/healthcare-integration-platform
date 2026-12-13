@@ -1,21 +1,8 @@
 import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../src/app.js";
-import type { Config } from "../src/shared/config.js";
-import type { Db } from "../src/shared/database.js";
-import { createTestServices } from "./helpers/test-services.js";
-
-const config: Config = {
-  port: 3000,
-  corsOrigin: "http://localhost:5173",
-  databaseUrl: "postgresql://unused",
-  dcmtkPath: null,
-  uploadMaxMb: 50,
-  storageDir: "storage",
-  tmpDir: "tmp",
-};
-const okDb: Db = { query: () => Promise.resolve({}) };
+import { buildTestApp } from "./helpers/test-app.js";
+import { testConfig } from "./helpers/test-config.js";
 
 const patient = {
   resourceType: "Patient",
@@ -57,7 +44,7 @@ function isLogRows(value: unknown): value is LogRow[] {
 }
 
 function buildApp(): Express {
-  return createApp(config, okDb, createTestServices());
+  return buildTestApp({ config: testConfig });
 }
 
 async function fhirLogs(app: Express): Promise<LogRow[]> {

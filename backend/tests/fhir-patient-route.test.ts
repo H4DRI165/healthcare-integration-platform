@@ -1,13 +1,9 @@
 import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app.js";
 import type { AppServices } from "../src/app.js";
-import { testConfig as config } from "./helpers/test-config.js";
-import type { Db } from "../src/shared/database.js";
+import { buildTestApp } from "./helpers/test-app.js";
 import { createTestServices } from "./helpers/test-services.js";
-
-const okDb: Db = { query: () => Promise.resolve({}) };
 
 const valid = {
   resourceType: "Patient",
@@ -17,8 +13,8 @@ const valid = {
   birthDate: "1990-05-17",
 };
 
-function buildApp(services: AppServices = createTestServices()): Express {
-  return createApp(config, okDb, services);
+function buildApp(services?: AppServices): Express {
+  return buildTestApp({ services });
 }
 
 describe("POST /fhir/Patient", () => {

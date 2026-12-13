@@ -49,7 +49,7 @@ export const notFoundHandler: RequestHandler = (req, _res, next) => {
 
 // Mount last. Express recognizes an error handler by its four arguments.
 export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
-  return (error: unknown, req, res, next) => {
+  return async (error: unknown, req, res, next) => {
     // Headers already sent: Express must close the connection itself.
     if (res.headersSent) {
       next(error);
@@ -58,9 +58,10 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
 
     if (error instanceof AppError) {
       // Validation failures never reach the logging wrappers (FR-40).
-      // record() never rejects, so it is safe not to wait for it.
+      // record() never rejects, so awaiting it completes the log row before
+      // the response is sent.
       if (isFhirRequest(req.path) && !error.logged) {
-        void logs.record({
+        await logs.record({
           source: "FHIR",
           action: "FHIR_REQUEST_REJECTED",
           status: "ERROR",
@@ -98,7 +99,7 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
     if (isBodyParseError(error)) {
       const invalidJson = new ValidationError("Request body is not valid JSON");
       if (isFhirRequest(req.path)) {
-        void logs.record({
+        await logs.record({
           source: "FHIR",
           action: "FHIR_REQUEST_REJECTED",
           status: "ERROR",
@@ -119,9 +120,9 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
 
     // Unknown error: log everything to the console, write a short row to the
     // integration log, tell the client nothing internal. record() never
-    // rejects, so it is safe not to wait for it.
+    // rejects, so awaiting it ensures the log row exists before responding.
     console.error("Unexpected error:", error);
-    void logs.record({
+    await logs.record({
       source: "API",
       action: "UNEXPECTED_ERROR",
       status: "ERROR",

@@ -1,12 +1,7 @@
 import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../src/app.js";
-import { testConfig as config } from "./helpers/test-config.js";
-import type { Db } from "../src/shared/database.js";
-import { createTestServices } from "./helpers/test-services.js";
-
-const okDb: Db = { query: () => Promise.resolve({}) };
+import { buildTestApp } from "./helpers/test-app.js";
 
 const a04 = [
   "MSH|^~\\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|MSG00001|P|2.5",
@@ -57,7 +52,7 @@ function isLogRows(value: unknown): value is LogRow[] {
 }
 
 function buildApp(): Express {
-  return createApp(config, okDb, createTestServices());
+  return buildTestApp();
 }
 
 function msaFields(text: string): string[] {

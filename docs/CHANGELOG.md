@@ -5,6 +5,7 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 ## Unreleased
 
 ### Added
+- Shared service composition module (`compose-services.ts`) and route test helper (`test-app.ts`).
 - Migration 004 drops the unused `imaging_studies_dicom_patient_id_idx` index.
 - `loggedCall` shared log wrapper, `parseId` shared id parser, `test-config` test helper.
 - DCMTK error mapper that keeps stderr and paths out of client responses.
@@ -12,6 +13,8 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 - `POST /api/dicom/upload`, `GET /api/imaging-studies` and `GET /api/imaging-studies/{id}`, with `DICOM` upload logging and a Postman DICOM folder.
 
 ### Changed
+- `server.ts`, integration tests and route tests wire services through `compose-services.ts` and `buildTestApp()`.
+- `ADT^A08` looks up patients via `findByMrn` instead of `search`.
 - `server.ts` listens on `127.0.0.1` only (ADR-010).
 - `migrate.ts` needs only `DATABASE_URL`.
 - FHIR requests rejected by validation or malformed JSON are logged as `FHIR_REQUEST_REJECTED` (FR-40).
@@ -21,6 +24,7 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 - ESLint forbids type assertions except `as const`.
 
 ### Fixed
+- Error middleware awaits `logs.record(...)` before sending HTTP error responses.
 - DICOM dates that are well formed but impossible (20261340) become null instead of a 500.
 
 ## v0.4.0 - 2026-12-12
