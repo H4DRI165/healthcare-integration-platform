@@ -47,6 +47,8 @@ export function createApp(
   // CORS is limited to the local frontend origin (docs/02, section 9).
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json());
+  // FHIR clients send their own JSON content type.
+  app.use("/fhir", express.json({ type: "application/fhir+json" }));
 
   app.use("/api", createHealthRouter(db));
   app.use("/api/patients", createPatientsRouter(services.patients));

@@ -4,6 +4,11 @@ import type { LogsService } from "../modules/logs/logs-service.js";
 import { toOperationOutcome } from "../modules/fhir/operation-outcome.js";
 import { AppError, NotFoundError } from "./errors.js";
 import type { ErrorCode } from "./errors.js";
+import {
+  CHARACTER_NOT_IN_REPERTOIRE,
+  UNTRANSLATABLE_CHARACTER,
+  hasPgCode,
+} from "./pg-errors.js";
 
 // Standard JSON error body (docs/03, section 2).
 export interface ErrorBody {
@@ -38,6 +43,21 @@ function toRequestError(error: unknown): AppError | null {
     message = "Request body is too large";
   }
   return new AppError("VALIDATION_ERROR", status, message);
+}
+
+// PostgreSQL text and jsonb cannot hold a NUL character, so it is bad input.
+function toStorageError(error: unknown): AppError | null {
+  if (
+    !hasPgCode(error, CHARACTER_NOT_IN_REPERTOIRE) &&
+    !hasPgCode(error, UNTRANSLATABLE_CHARACTER)
+  ) {
+    return null;
+  }
+  return new AppError(
+    "VALIDATION_ERROR",
+    400,
+    "Input contains a character that cannot be stored",
+  );
 }
 
 // Express matches routes without case sensitivity, so these checks must too.
@@ -81,7 +101,10 @@ export function createErrorHandler(logs: LogsService): ErrorRequestHandler {
       return;
     }
 
-    const known = error instanceof AppError ? error : toRequestError(error);
+    const known =
+      error instanceof AppError
+        ? error
+        : (toRequestError(error) ?? toStorageError(error));
     if (known !== null) {
       // Rejected requests may never reach a route that logs them.
       // record() never rejects, so the row exists before the response.

@@ -1,4 +1,5 @@
 import { ValidationError } from "../../shared/errors.js";
+import { isRealDate } from "../patients/patient-validation.js";
 import type { ObservationInput } from "./observation.js";
 
 interface FieldIssue {
@@ -58,6 +59,24 @@ function readPatientId(subject: unknown): number | undefined {
     return id;
   }
   return undefined;
+}
+
+// Checks the deliberately simple rules in docs/03, section 3.2, and turns an
+// A full date, or a date and time with seconds and a zone, as FHIR writes them.
+const FHIR_DATE_TIME =
+  /^(\d{4}-\d{2}-\d{2})(T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d))?$/;
+
+// Date.parse alone accepts "1" and rolls 30 February over into March.
+function readDateTime(value: unknown): string | undefined {
+  const text = readText(value);
+  if (text === undefined) {
+    return undefined;
+  }
+  const date = FHIR_DATE_TIME.exec(text)?.[1];
+  if (date === undefined || !isRealDate(date)) {
+    return undefined;
+  }
+  return new Date(text).toISOString();
 }
 
 // Checks the deliberately simple rules in docs/03, section 3.2, and turns an
@@ -143,16 +162,13 @@ export function parseFhirObservation(body: unknown): ObservationInput {
 
   let effectiveAt: string | null = null;
   if (body.effectiveDateTime !== undefined) {
-    const effectiveText = readText(body.effectiveDateTime);
-    const parsed =
-      effectiveText === undefined ? NaN : Date.parse(effectiveText);
-    if (Number.isNaN(parsed)) {
+    effectiveAt = readDateTime(body.effectiveDateTime) ?? null;
+    if (effectiveAt === null) {
       issues.push({
         field: "effectiveDateTime",
-        message: "effectiveDateTime must be a valid ISO 8601 date-time",
+        message:
+          "effectiveDateTime must be YYYY-MM-DD or a date-time with seconds and a timezone",
       });
-    } else {
-      effectiveAt = new Date(parsed).toISOString();
     }
   }
 

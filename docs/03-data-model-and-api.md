@@ -116,13 +116,13 @@ Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "
 | PID-8 | Administrative sex: M, F, O, U | patients.gender: male, female, other, unknown |
 | PV1-2 | Patient class (for example I, O) | Stored in the log message only; the application has no visit table |
 
-Rules: ADT^A04 with an MRN that already exists returns ACK AE. ADT^A08 with an unknown MRN returns ACK AE. A message that is not ADT^A04 or ADT^A08, or that lacks MSH or PID, returns AR. Segments are separated by carriage return; the parser also accepts line feed so that sample files edited on Windows still work.
+Rules: ADT^A04 with an MRN that already exists returns ACK AE. ADT^A08 with an unknown MRN returns ACK AE. A message that is not ADT^A04 or ADT^A08, or that lacks MSH or PID, returns AR. A message containing a NUL character also returns AR. Segments are separated by carriage return; the parser also accepts line feed so that sample files edited on Windows still work.
 
 ### 3.2 FHIR validation rules (deliberately simple)
 
 **Patient** must have: `resourceType` equal to `Patient`; at least one `identifier` with a `value` (used as MRN); at least one `name` with `family` and at least one `given`; `gender` in male, female, other, unknown; `birthDate` as YYYY-MM-DD.
 
-**Observation** must have: `resourceType` equal to `Observation`; `status`; `code.coding[0]` with `system` and `code`; `subject.reference` in the form `Patient/{id}` that points to an existing patient; and either `valueQuantity` (value and unit) or `valueString`. `effectiveDateTime` is optional.
+**Observation** must have: `resourceType` equal to `Observation`; `status`; `code.coding[0]` with `system` and `code`; `subject.reference` in the form `Patient/{id}` that points to an existing patient; and either `valueQuantity` (value and unit) or `valueString`. `effectiveDateTime` is optional; when given it is YYYY-MM-DD or a date-time with seconds and a timezone. `/fhir` accepts `application/json` and `application/fhir+json`. The HL7 endpoint accepts `text/plain`, `application/hl7-v2`, `application/hl7-v2+er7` and `x-application/hl7-v2+er7`.
 
 These rules are a learning subset. They are not full FHIR profile validation (ADR-006).
 

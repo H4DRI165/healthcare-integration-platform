@@ -146,7 +146,7 @@ Goal: the full scenario in `01-charter-and-prd.md` section 2.7 runs from a clean
 | 6.1 | Write the scenario as a numbered manual checklist and a Postman folder | Easy | Done | Checklist and folder exist |
 | 6.2 | Run the scenario from a clean database and fix gaps | Medium | Done | Steps 1 to 6 pass |
 | 6.3 | Audit logging: every success and failure path writes a log row | Medium | Done | A table of paths against log rows shows no gaps |
-| 6.4 | Error-path review, including the duplicate MRN case in step 7 | Medium | Not started | Step 7 gives AE and a logged error |
+| 6.4 | Error-path review, including the duplicate MRN case in step 7 | Medium | Done | Step 7 gives AE and a logged error |
 | 6.5 | Update the architecture flow diagrams and the traceability matrix | Easy | Not started | Documents match the working system |
 
 Exit gate: scenario passes end to end; tag `v0.6.0`.
