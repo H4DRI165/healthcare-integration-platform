@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.10 | 12 December 2026 | Current phase: Phase 5 (DICOM and DCMTK integration), all sub-phases 5.1 to 5.7 done, Phase 6 next
+Version 0.11 | 14 December 2026 | Current phase: Phase 6 (end-to-end integration) done, Phase 7 next
 
 ## 1. Document index
 
@@ -46,7 +46,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 3 | HL7 FHIR integration | Medium | 7 | 12 to 18 | `v0.3.0` | Done |
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Done |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
-| 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | In progress |
+| 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Done |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
 | 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
 
@@ -147,7 +147,7 @@ Goal: the full scenario in `01-charter-and-prd.md` section 2.7 runs from a clean
 | 6.2 | Run the scenario from a clean database and fix gaps | Medium | Done | Steps 1 to 6 pass |
 | 6.3 | Audit logging: every success and failure path writes a log row | Medium | Done | A table of paths against log rows shows no gaps |
 | 6.4 | Error-path review, including the duplicate MRN case in step 7 | Medium | Done | Step 7 gives AE and a logged error |
-| 6.5 | Update the architecture flow diagrams and the traceability matrix | Easy | Not started | Documents match the working system |
+| 6.5 | Update the architecture flow diagrams and the traceability matrix | Easy | Done | Documents match the working system |
 
 Exit gate: scenario passes end to end; tag `v0.6.0`.
 
@@ -245,6 +245,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 5.5 | | `dicom-tag-parser` maps the eight tags in `docs/03` section 3.3 to typed fields plus raw metadata; three saved `dcm2json` fixtures (CT, MR, and one with delimiters in StudyDescription); `UnprocessableError` (422) added for output that is not DICOM or lacks the Study Instance UID; 12 parser tests, full suite 198 tests in 23 files | dcm2json writes PN values as objects with an `Alphabetic` key and IS/DS values as JSON numbers, so the value reader handles both; a malformed DA becomes null while the raw value stays in metadata | None |
 | 2026-12-12 | 5.6 | | Migration 003 (`imaging_studies` with a UNIQUE Study Instance UID, an FK to patients and two indexes) applied to `hip_dev` and by the test setup to `hip_test`; imaging studies module (types, repository, service) links by MRN through a new `findByMrn` on the patients module and stores a null `patient_id` when nothing matches; duplicate Study Instance UID gives 409; 6 service tests and 5 PostgreSQL tests including the patient delete block, full suite 209 tests in 25 files | The unlinked flag is the null `patient_id`, so no extra column was added to the table in `docs/03`; a `dicom_patient_id` index was added because uploads look studies up by that value | None |
 | 2026-12-13 | 5.7 and Phase 5 closeout | | `POST /api/dicom/upload`, imaging study list and get, upload logging, route and PostgreSQL tests, Postman DICOM folder; format, lint, typecheck, tests and Newman pass | Migration 004 dropped the unused `dicom_patient_id` index; 413 on `/fhir` and HL7 is still not logged (Phase 6) | None |
+| 2026-12-14 | 6.1 to 6.5 | | End-to-end scenario passes from a clean database; rejected requests, date validation, content types and NUL input fixed; architecture and traceability updated | Scenario step 6 is verified through the API until the dashboard exists | None |
 
 ## 7. Approval log
 
