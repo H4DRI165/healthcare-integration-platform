@@ -4,19 +4,16 @@ import path from "node:path";
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp } from "../src/app.js";
 import type { AppServices } from "../src/app.js";
 import {
   DcmtkRunError,
   DcmtkTimeoutError,
 } from "../src/modules/dicom/dcmtk-runner.js";
 import type { Config } from "../src/shared/config.js";
-import type { Db } from "../src/shared/database.js";
 import { ConflictError } from "../src/shared/errors.js";
+import { buildTestApp } from "./helpers/test-app.js";
 import { testConfig } from "./helpers/test-config.js";
 import { createTestServices } from "./helpers/test-services.js";
-
-const okDb: Db = { query: () => Promise.resolve({}) };
 
 // Passes the DICM check. The fake dcm2json supplies the tags.
 const dicomFile = Buffer.concat([Buffer.alloc(128), Buffer.from("DICM")]);
@@ -49,7 +46,7 @@ function servicesWith(
 }
 
 function buildApp(services: AppServices = servicesWith()): Express {
-  return createApp(config, okDb, services);
+  return buildTestApp({ services, config });
 }
 
 function upload(app: Express, content: Buffer = dicomFile) {

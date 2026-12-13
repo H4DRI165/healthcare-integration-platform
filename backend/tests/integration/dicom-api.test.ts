@@ -7,17 +7,13 @@ import request from "supertest";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
 import {
+  createAppServices,
+  createPostgresAdapters,
+} from "../../src/compose-services.js";
+import {
   createDcmtkRunner,
   dcm2jsonMaxBufferBytes,
 } from "../../src/modules/dicom/dcmtk-runner.js";
-import { createImagingStudiesRepository } from "../../src/modules/dicom/imaging-studies-repository.js";
-import { createImagingStudiesService } from "../../src/modules/dicom/imaging-studies-service.js";
-import { createObservationsRepository } from "../../src/modules/fhir/observations-repository.js";
-import { createObservationsService } from "../../src/modules/fhir/observations-service.js";
-import { createLogsRepository } from "../../src/modules/logs/logs-repository.js";
-import { createLogsService } from "../../src/modules/logs/logs-service.js";
-import { createPatientsRepository } from "../../src/modules/patients/patients-repository.js";
-import { createPatientsService } from "../../src/modules/patients/patients-service.js";
 import type { Config } from "../../src/shared/config.js";
 import { testConfig } from "../helpers/test-config.js";
 import { createTestPool, resetTables } from "../helpers/test-db.js";
@@ -53,28 +49,17 @@ afterAll(async () => {
   await pool.end();
 });
 
-// Real repositories and real dcm2json. Logging wrappers are not under test.
+// Same service wiring as server.ts, with real repositories and real dcm2json.
 function buildApp(): Express {
-  const logs = createLogsService(createLogsRepository(pool));
-  const core = createPatientsService(createPatientsRepository(pool));
-  return createApp(config, pool, {
-    patients: core,
-    patientsFhir: core,
-    patientsRaw: core,
-    observations: createObservationsService(
-      core,
-      createObservationsRepository(pool),
-    ),
-    studies: createImagingStudiesService(
-      core,
-      createImagingStudiesRepository(pool),
-    ),
-    dcmtk: createDcmtkRunner({
-      dcmtkPath: null,
-      maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
-    }),
-    logs,
+  const dcmtk = createDcmtkRunner({
+    dcmtkPath: null,
+    maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
   });
+  return createApp(
+    config,
+    pool,
+    createAppServices(createPostgresAdapters(pool, dcmtk)),
+  );
 }
 
 function upload(app: Express, sample: string) {

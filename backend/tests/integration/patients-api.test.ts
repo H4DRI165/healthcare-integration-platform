@@ -3,22 +3,13 @@ import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
 import {
+  createAppServices,
+  createPostgresAdapters,
+} from "../../src/compose-services.js";
+import {
   createDcmtkRunner,
   dcm2jsonMaxBufferBytes,
 } from "../../src/modules/dicom/dcmtk-runner.js";
-import { createImagingStudiesRepository } from "../../src/modules/dicom/imaging-studies-repository.js";
-import { createImagingStudiesService } from "../../src/modules/dicom/imaging-studies-service.js";
-import {
-  withFhirObservationLogging,
-  withFhirPatientLogging,
-} from "../../src/modules/fhir/logged-fhir-services.js";
-import { createObservationsRepository } from "../../src/modules/fhir/observations-repository.js";
-import { createObservationsService } from "../../src/modules/fhir/observations-service.js";
-import { createLogsRepository } from "../../src/modules/logs/logs-repository.js";
-import { createLogsService } from "../../src/modules/logs/logs-service.js";
-import { withLogging } from "../../src/modules/patients/logged-patients-service.js";
-import { createPatientsRepository } from "../../src/modules/patients/patients-repository.js";
-import { createPatientsService } from "../../src/modules/patients/patients-service.js";
 import { testConfig as config } from "../helpers/test-config.js";
 import { createTestPool, resetTables } from "../helpers/test-db.js";
 
@@ -34,27 +25,15 @@ const valid = {
 
 // Same wiring as server.ts, with the real repositories and the test pool.
 function buildApp(): Express {
-  const logs = createLogsService(createLogsRepository(pool));
-  const core = createPatientsService(createPatientsRepository(pool));
-  const observations = createObservationsService(
-    core,
-    createObservationsRepository(pool),
-  );
-  return createApp(config, pool, {
-    patients: withLogging(core, logs),
-    patientsFhir: withFhirPatientLogging(core, logs),
-    patientsRaw: core,
-    observations: withFhirObservationLogging(observations, logs),
-    studies: createImagingStudiesService(
-      core,
-      createImagingStudiesRepository(pool),
-    ),
-    dcmtk: createDcmtkRunner({
-      dcmtkPath: null,
-      maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
-    }),
-    logs,
+  const dcmtk = createDcmtkRunner({
+    dcmtkPath: null,
+    maxBufferBytes: dcm2jsonMaxBufferBytes(config.uploadMaxMb),
   });
+  return createApp(
+    config,
+    pool,
+    createAppServices(createPostgresAdapters(pool, dcmtk)),
+  );
 }
 
 beforeEach(async () => {

@@ -1,12 +1,7 @@
 import type { Express } from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../src/app.js";
-import { testConfig as config } from "./helpers/test-config.js";
-import type { Db } from "../src/shared/database.js";
-import { createTestServices } from "./helpers/test-services.js";
-
-const okDb: Db = { query: () => Promise.resolve({}) };
+import { buildTestApp } from "./helpers/test-app.js";
 
 const patient = {
   resourceType: "Patient",
@@ -30,7 +25,7 @@ const observation = {
 };
 
 function buildApp(): Express {
-  return createApp(config, okDb, createTestServices());
+  return buildTestApp();
 }
 
 // Every test starts with one patient, so Patient/1 exists.
