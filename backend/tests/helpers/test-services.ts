@@ -6,6 +6,7 @@ import {
 import { createLogsService } from "../../src/modules/logs/logs-service.js";
 import type { LogsService } from "../../src/modules/logs/logs-service.js";
 import { withLogging } from "../../src/modules/patients/logged-patients-service.js";
+import { createTestImagingStudiesService } from "./fake-imaging-studies-repository.js";
 import { createFakeLogsRepository } from "./fake-logs-repository.js";
 import { createTestObservationsService } from "./fake-observations-repository.js";
 import { createTestPatientsService } from "./fake-patients-repository.js";
@@ -26,6 +27,11 @@ export function createTestServices(): AppServices {
       createTestObservationsService(core),
       logs,
     ),
+    studies: createTestImagingStudiesService(core),
+    // Tests that upload a file replace this with their own fake.
+    dcmtk: {
+      dcm2json: () => Promise.reject(new Error("No fake dcm2json configured")),
+    },
     logs,
   };
 }
