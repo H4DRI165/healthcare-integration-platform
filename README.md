@@ -6,7 +6,7 @@ A small full-stack learning project that shows how healthcare systems exchange p
 
 ## Status
 
-Work in progress. Phases 0 to 6 are done. Next: Phase 7 (frontend dashboard). See [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md) for progress.
+Work in progress. Phases 0 to 7 are done. Next: Phase 8 (testing, documentation and release). See [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md) for progress.
 
 ## Planned tech stack
 

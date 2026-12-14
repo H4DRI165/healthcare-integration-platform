@@ -31,10 +31,10 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 | FR-30 to FR-34 | `dcmtk-runner`, `dcmtk-error-mapper`, `dicom-tag-parser`, `imaging-studies-service`, `dicom-route`, `integration/imaging-studies-repository`, `integration/dicom-api`; Postman folder DICOM | Passed in Phase 5 |
 | FR-40 | `fhir-logging`, `hl7-route`, `dicom-route`, `integration-logging`, `integration/nul-character` | Passed in Phase 6: see the logging audit below |
 | FR-41 | `log-validation`, `logs-route`, `integration/logs-repository`; Postman folder Logs | Passed in Phase 2 |
-| FR-50 to FR-54 | Frontend smoke checklist | Pending |
+| FR-50 to FR-54 | `08-frontend-smoke-checklist.md`; `dashboard-routes` for the ADR-013 routes | Passed in Phase 7 |
 | NFR-02 | Clean-clone test following the README | Pending |
 | NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
-| End-to-end scenario | `07-end-to-end-checklist.md`; `postman/e2e-scenario.postman_collection.json` | Passed in Phase 6 through the API; dashboard view pending Phase 7 |
+| End-to-end scenario | `07-end-to-end-checklist.md`; `postman/e2e-scenario.postman_collection.json` | Passed in Phase 6 through the API; dashboard view passed in Phase 7 |
 
 ### Logging audit (sub-phase 6.3)
 
@@ -64,3 +64,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | 2026-12-12 | Phase 4 | Vitest unit, route and integration; Postman HL7 and whole collection | 173 tests in 21 files | 0 | Newman ran 40 requests with 40 passing assertions, including the 7-request HL7 folder |
 | 2026-12-13 | Phase 5 | Vitest unit, route and integration; lint, typecheck, Prettier; Postman whole collection | All Vitest files; 49 Newman requests | 0 | Includes the 9-request DICOM folder |
 | 2026-12-14 | Phase 6 | Vitest, lint, typecheck, Prettier; end-to-end Newman collection | All Vitest files and scenario requests | 0 | Scenario run from a clean database |
+| 2026-12-14 | Phase 7 | Frontend smoke checklist | 12 checks | 0 | Manual run in the browser |

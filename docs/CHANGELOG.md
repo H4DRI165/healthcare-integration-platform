@@ -2,7 +2,9 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
-## Unreleased
+## v0.7.0 - 2026-12-14
+
+Phase 7: frontend dashboard.
 
 ### Added
 - Frontend scaffold with routing, API client and health status.

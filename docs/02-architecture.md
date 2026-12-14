@@ -6,14 +6,14 @@ Part of the Healthcare Integration Platform documentation set. See `00-index-and
 
 ## 1. Architecture summary
 
-The system is a monolith: one Node.js and Express API process and one PostgreSQL database, with a React single-page application planned for Phase 7. The API runs the DCMTK tool `dcm2json` as an external command-line program. External systems (a registration system sending HL7 v2, a FHIR client, a DICOM source) are simulated with Postman and sample files.
+The system is a monolith: one Node.js and Express API process and one PostgreSQL database, with a React single-page application as the dashboard. The API runs the DCMTK tool `dcm2json` as an external command-line program. External systems (a registration system sending HL7 v2, a FHIR client, a DICOM source) are simulated with Postman and sample files.
 
 ## 2. System context
 
 ```mermaid
 flowchart TD
   client["Postman and scripts<br/>(HL7 v2, FHIR, DICOM)"]
-  browser["React dashboard<br/>(Phase 7)"]
+  browser["React dashboard"]
   api["Express API<br/>(Node and TypeScript)"]
   dcmtk["DCMTK dcm2json"]
   db[("PostgreSQL")]
@@ -60,7 +60,7 @@ healthcare-integration-platform/
       server.ts          starts the server
     tests/               unit, route and integration tests
     sql/                 numbered migration scripts
-  frontend/              built in Phase 7
+  frontend/              React dashboard (Vite)
   samples/
     hl7/                 hand-written synthetic ADT messages
     fhir/                example Patient and Observation JSON
@@ -171,7 +171,7 @@ One error-handling middleware turns known errors (validation, not found, conflic
 
 ## 7. Frontend architecture
 
-Planned for Phase 7. A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints.
+A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints.
 
 ## 8. Architecture Decision Records
 

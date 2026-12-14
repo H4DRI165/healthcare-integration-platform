@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.11 | 14 December 2026 | Current phase: Phase 6 (end-to-end integration) done, Phase 7 next
+Version 0.12 | 14 December 2026 | Current phase: Phase 7 (frontend dashboard) done, Phase 8 next
 
 ## 1. Document index
 
@@ -48,7 +48,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 4 | HL7 v2 integration | Medium | 6 | 10 to 16 | `v0.4.0` | Done |
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Done |
-| 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Not started |
+| 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Done |
 | 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
 
 Total estimate: about 83 to 134 hours. Order of phases 3, 4 and 5 is approved as FHIR, then HL7 v2, then DICOM.
@@ -164,7 +164,7 @@ Goal: a simple React dashboard that exposes the working backend. Requirements co
 | 7.4 | Imaging studies page with DICOM upload and metadata view | Medium | Done | FR-52 works; upload errors are readable |
 | 7.5 | Integration log page with filters | Easy | Done | FR-53 filters by source and status |
 | 7.6 | HL7 message send page showing the ACK | Easy | Done | FR-54 (Should) works |
-| 7.7 | Loading and error states, smoke checklist, screenshots | Easy | Not started | Smoke checklist passes; screenshots saved for the README |
+| 7.7 | Loading and error states, smoke checklist, screenshots | Easy | Done | Smoke checklist passes; screenshots saved for the README |
 
 Exit gate: FR-50 to FR-54 verified; tag `v0.7.0`.
 
@@ -247,6 +247,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-12 | 5.6 | | Migration 003 (`imaging_studies` with a UNIQUE Study Instance UID, an FK to patients and two indexes) applied to `hip_dev` and by the test setup to `hip_test`; imaging studies module (types, repository, service) links by MRN through a new `findByMrn` on the patients module and stores a null `patient_id` when nothing matches; duplicate Study Instance UID gives 409; 6 service tests and 5 PostgreSQL tests including the patient delete block, full suite 209 tests in 25 files | The unlinked flag is the null `patient_id`, so no extra column was added to the table in `docs/03`; a `dicom_patient_id` index was added because uploads look studies up by that value | None |
 | 2026-12-13 | 5.7 and Phase 5 closeout | | `POST /api/dicom/upload`, imaging study list and get, upload logging, route and PostgreSQL tests, Postman DICOM folder; format, lint, typecheck, tests and Newman pass | Migration 004 dropped the unused `dicom_patient_id` index; 413 on `/fhir` and HL7 is still not logged (Phase 6) | None |
 | 2026-12-14 | 6.1 to 6.5 | | End-to-end scenario passes from a clean database; rejected requests, date validation, content types and NUL input fixed; architecture and traceability updated | Scenario step 6 is verified through the API until the dashboard exists | None |
+| 2026-12-14 | 7.1 to 7.7 | | React dashboard for patients, imaging, log and HL7 send; two dashboard read routes (ADR-013); 12 smoke checks passed | The frontend has no automated tests | None |
 
 ## 7. Approval log
 
@@ -270,3 +271,4 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-13 | Start of Phase 6 | Approved |
 | 2026-12-14 | Phase 6 exit gate (tag `v0.6.0`) | Approved |
 | 2026-12-14 | Start of Phase 7 | Approved |
+| 2026-12-14 | Phase 7 exit gate (tag `v0.7.0`) | Approved |
