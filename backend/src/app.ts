@@ -10,6 +10,7 @@ import type { ImagingStudiesService } from "./modules/dicom/imaging-studies-serv
 import { createLogsRouter } from "./modules/logs/logs-route.js";
 import type { LogsService } from "./modules/logs/logs-service.js";
 import { createFhirRouter } from "./modules/fhir/fhir-route.js";
+import { createPatientObservationsRouter } from "./modules/fhir/patient-observations-route.js";
 import type { ObservationsService } from "./modules/fhir/observations-service.js";
 import { createHl7Router } from "./modules/hl7v2/hl7-route.js";
 import { createPatientsRouter } from "./modules/patients/patients-route.js";
@@ -29,7 +30,9 @@ export interface AppServices {
   patientsFhir: PatientsService;
   // The HL7 module also logs itself and must not reuse the FHIR wrapper.
   patientsRaw: PatientsService;
-  observations: ObservationsService;
+    observations: ObservationsService;
+  // Unlogged, for dashboard reads.
+  observationsRaw: ObservationsService;
   studies: ImagingStudiesService;
   dcmtk: DcmtkRunner;
   logs: LogsService;
@@ -51,7 +54,11 @@ export function createApp(
   app.use("/fhir", express.json({ type: "application/fhir+json" }));
 
   app.use("/api", createHealthRouter(db));
-  app.use("/api/patients", createPatientsRouter(services.patients));
+    app.use("/api/patients", createPatientsRouter(services.patients));
+  app.use(
+    "/api/patients",
+    createPatientObservationsRouter(services.observationsRaw),
+  );
   app.use("/api/logs", createLogsRouter(services.logs));
   app.use(
     "/api/hl7",

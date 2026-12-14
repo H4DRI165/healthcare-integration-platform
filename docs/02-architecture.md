@@ -191,6 +191,7 @@ Each record states the decision and its consequence. All records below were appr
 | ADR-010 | No authentication | Synthetic data, local use only. The README states that the system must not be exposed to a network or used with real data. | Accepted |
 | ADR-011 | Vite for the React build, Vitest for frontend and backend tests, Supertest for API tests | One test runner for both sides reduces tooling to learn. | Accepted |
 | ADR-012 | `tsx` for running TypeScript in development and `tsc` for production builds | Simple and fast; no extra build tool. | Accepted |
+| ADR-013 | Add `GET /api/patients/{id}/observations` and `GET /api/imaging-studies?patientId=` for the dashboard (approved 14 December 2026) | The frontend stays on `/api`. Calling `/fhir` would write a log row on every page view. These reads are not logged. | Accepted |
 
 ## 9. Security and privacy notes
 

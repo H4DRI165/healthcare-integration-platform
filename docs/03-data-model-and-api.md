@@ -77,6 +77,7 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | GET `/api/patients` | List patients | 200 | |
 | POST `/api/patients` | Create patient | 201 | 400, 409 |
 | GET `/api/patients/{id}` | Get patient | 200 | 404 |
+| GET `/api/patients/{id}/observations` | Patient's observations (not logged) | 200 | 400, 404 |
 | PUT `/api/patients/{id}` | Update patient | 200 | 400, 404, 409 |
 | DELETE `/api/patients/{id}` | Delete patient | 204 | 404, 409 |
 | POST `/fhir/Patient` | Create from FHIR Patient | 201 | 400 (OperationOutcome), 409 |
@@ -88,7 +89,7 @@ Base URL in development: `http://localhost:3000`. All JSON unless stated. The Po
 | GET `/fhir/Observation?patient={id}` | Search by patient | 200 (Bundle) | |
 | POST `/api/hl7/messages` | Send HL7 v2 text (content type text/plain) | 200 (ACK text) | ACK AE or AR in the body |
 | POST `/api/dicom/upload` | Upload DICOM file (multipart) | 201 | 400, 409, 422, 500 |
-| GET `/api/imaging-studies` | List studies | 200 | |
+| GET `/api/imaging-studies?patientId=` | List studies, optionally for one patient | 200 | 400, 404 |
 | GET `/api/imaging-studies/{id}` | Study with metadata | 200 | 404 |
 | GET `/api/logs?source=&status=&limit=` | List log records, newest first | 200 | 400 |
 
