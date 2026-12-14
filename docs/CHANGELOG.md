@@ -10,6 +10,7 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 - ADR-013: dashboard read routes for observations and studies.
 - Patient detail page (FR-51).
 - Imaging studies page with DICOM upload and metadata view (FR-52).
+- Integration log page with source and status filters (FR-53).
 
 ## v0.6.0 - 2026-12-14
 

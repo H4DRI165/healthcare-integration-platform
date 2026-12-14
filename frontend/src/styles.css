@@ -157,3 +157,23 @@ button:disabled {
 .facts-row {
   display: contents;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tag-api {
+  background: #4f5d68;
+}
+
+.tag-hl7v2 {
+  background: #6b4e9b;
+}
+
+.raw {
+  max-width: 32rem;
+  overflow-x: auto;
+}
