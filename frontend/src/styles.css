@@ -153,3 +153,7 @@ button:disabled {
 .tag-dicom {
   background: #00706b;
 }
+
+.facts-row {
+  display: contents;
+}
