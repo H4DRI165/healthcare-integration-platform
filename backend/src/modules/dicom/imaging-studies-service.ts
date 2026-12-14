@@ -6,7 +6,8 @@ import type { ImagingStudiesRepository } from "./imaging-studies-repository.js";
 
 export interface ImagingStudiesService {
   list(): Promise<ImagingStudy[]>;
-  getById(id: number): Promise<ImagingStudy>;
+    getById(id: number): Promise<ImagingStudy>;
+  listByPatient(patientId: number): Promise<ImagingStudy[]>;
   // Stores one parsed study and links it by MRN. A PatientID that matches no
   // patient is stored with a null patientId, which is the unlinked flag
   // (FR-32).
@@ -18,7 +19,13 @@ export function createImagingStudiesService(
   repository: ImagingStudiesRepository,
 ): ImagingStudiesService {
   return {
-    list: () => repository.list(),
+        list: () => repository.list(),
+
+    async listByPatient(patientId) {
+      // Unknown patient gives 404, as in observation search.
+      await patients.getById(patientId);
+      return repository.listByPatient(patientId);
+    },
 
     async getById(id) {
       const study = await repository.findById(id);

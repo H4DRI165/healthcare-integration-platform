@@ -75,6 +75,9 @@ Only the following are planned. Anything else needs a recorded reason here befor
 | @eslint/js, typescript-eslint | ESLint base rules and TypeScript parser and rules | ESLint cannot read TypeScript without them; needed for the strict lint rules (NFR-07) |
 | eslint-config-prettier | Turns off ESLint rules that clash with Prettier | Avoids lint and format fighting each other |
 | react, react-dom, react-router-dom, vite | Frontend | Required by the project, ADR-011 |
+| @vitejs/plugin-react | JSX transform and fast refresh | Standard React support for Vite |
+| @types/react, @types/react-dom | React types | TypeScript strict mode needs them (NFR-07) |
+| eslint-plugin-react-hooks | Hook lint rules | Catches hook order and dependency bugs |
 
 ## 6. Definition of done
 

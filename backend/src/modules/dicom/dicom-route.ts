@@ -203,8 +203,13 @@ export function createImagingStudiesRouter(
 ): Router {
   const router = express.Router();
 
-  router.get("/", async (_req, res) => {
-    res.json(await studies.list());
+    router.get("/", async (req, res) => {
+    const { patientId } = req.query;
+    res.json(
+      patientId === undefined
+        ? await studies.list()
+        : await studies.listByPatient(parseId(patientId, "patientId")),
+    );
   });
 
   router.get("/:id", async (req, res) => {

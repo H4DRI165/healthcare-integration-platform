@@ -2,6 +2,14 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
+## Unreleased
+
+### Added
+- Frontend scaffold with routing, API client and health status.
+- Patient list with create and edit forms (FR-50).
+- ADR-013: dashboard read routes for observations and studies.
+- Patient detail page (FR-51).
+
 ## v0.6.0 - 2026-12-14
 
 Phase 6: end-to-end integration.

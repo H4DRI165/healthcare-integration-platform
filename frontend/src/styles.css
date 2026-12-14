@@ -1,0 +1,155 @@
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --text: #17242d;
+  --line: #d5dde2;
+  --action: #0b5fa5;
+  --error: #b3261e;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.nav a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a.active {
+  color: var(--action);
+  border-bottom-color: var(--action);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.health {
+  margin: 0 0 0 auto;
+  font-size: 0.875rem;
+}
+
+.health-error {
+  color: var(--error);
+}
+
+.main {
+  max-width: 64rem;
+  padding: 1.5rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 22rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 1rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--surface);
+  background: var(--action);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+:is(input, select, button):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 0.25rem 1.5rem;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.tag {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  color: var(--surface);
+  vertical-align: middle;
+}
+
+.tag-fhir {
+  background: #a35200;
+}
+
+.tag-dicom {
+  background: #00706b;
+}
