@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ImagingPage } from "./pages/ImagingPage";
+import { LogsPage } from "./pages/LogsPage";
 import { PatientDetailPage } from "./pages/PatientDetailPage";
 import { PatientFormPage } from "./pages/PatientFormPage";
 import { PatientsPage } from "./pages/PatientsPage";
@@ -16,10 +17,7 @@ export function App() {
         <Route path="patients/:id" element={<PatientDetailPage />} />
         <Route path="patients/:id/edit" element={<PatientFormPage />} />
         <Route path="imaging" element={<ImagingPage />} />
-        <Route
-          path="logs"
-          element={<PlaceholderPage title="Integration log" />}
-        />
+        <Route path="logs" element={<LogsPage />} />
         <Route path="hl7" element={<PlaceholderPage title="Send HL7" />} />
         <Route path="*" element={<PlaceholderPage title="Page not found" />} />
       </Route>
