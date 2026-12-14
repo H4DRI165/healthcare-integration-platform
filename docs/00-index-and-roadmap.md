@@ -160,7 +160,7 @@ Goal: a simple React dashboard that exposes the working backend. Requirements co
 | 7.1 | Vite, React, TypeScript scaffold, router and API client; CORS configured | Easy | Done | An empty page loads and calls the health endpoint |
 | 7.2 | Patient list with create and edit forms | Medium | Done | FR-50 works against the real API with error messages shown |
 | 7.3 | Patient detail page with observations and studies | Medium | Done | FR-51 shows linked data |
-| 7.4 | Imaging studies page with DICOM upload and metadata view | Medium | Not started | FR-52 works; upload errors are readable |
+| 7.4 | Imaging studies page with DICOM upload and metadata view | Medium | Done | FR-52 works; upload errors are readable |
 | 7.5 | Integration log page with filters | Easy | Not started | FR-53 filters by source and status |
 | 7.6 | HL7 message send page showing the ACK | Easy | Not started | FR-54 (Should) works |
 | 7.7 | Loading and error states, smoke checklist, screenshots | Easy | Not started | Smoke checklist passes; screenshots saved for the README |
