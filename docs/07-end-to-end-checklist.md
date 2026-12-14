@@ -37,4 +37,4 @@ npx newman run postman/e2e-scenario.postman_collection.json -e postman/local.pos
 | 6 | Read demographics, observations, studies and logs through the API | Updated data; seven log rows in step order | Passed |
 | 7 | Repeat step 1 | ACK AE; error row logged; patient unchanged | Passed |
 
-Step 6 names the dashboard, which is built in Phase 7. In Phase 6 it is verified through the API. The dashboard view is checked again after Phase 7.
+Step 6 was verified through the API in Phase 6. The dashboard view passed in Phase 7 (see `08-frontend-smoke-checklist.md`).
