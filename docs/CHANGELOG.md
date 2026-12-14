@@ -11,6 +11,7 @@ All notable changes to the Healthcare Integration Platform are recorded here, on
 - Patient detail page (FR-51).
 - Imaging studies page with DICOM upload and metadata view (FR-52).
 - Integration log page with source and status filters (FR-53).
+- HL7 v2 send page showing the ACK (FR-54).
 
 ## v0.6.0 - 2026-12-14
 

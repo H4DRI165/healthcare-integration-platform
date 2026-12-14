@@ -162,7 +162,7 @@ Goal: a simple React dashboard that exposes the working backend. Requirements co
 | 7.3 | Patient detail page with observations and studies | Medium | Done | FR-51 shows linked data |
 | 7.4 | Imaging studies page with DICOM upload and metadata view | Medium | Done | FR-52 works; upload errors are readable |
 | 7.5 | Integration log page with filters | Easy | Done | FR-53 filters by source and status |
-| 7.6 | HL7 message send page showing the ACK | Easy | Not started | FR-54 (Should) works |
+| 7.6 | HL7 message send page showing the ACK | Easy | Done | FR-54 (Should) works |
 | 7.7 | Loading and error states, smoke checklist, screenshots | Easy | Not started | Smoke checklist passes; screenshots saved for the README |
 
 Exit gate: FR-50 to FR-54 verified; tag `v0.7.0`.

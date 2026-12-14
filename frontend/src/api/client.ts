@@ -51,10 +51,8 @@ function fieldIssues(body: unknown): FieldIssue[] {
   return [];
 }
 
-export async function requestJson(
-  path: string,
-  init?: RequestInit,
-): Promise<unknown> {
+// Returns the response only when the API reports success.
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const baseUrl = import.meta.env.VITE_API_URL;
   if (baseUrl === undefined || baseUrl === "") {
     throw new ApiError(0, "VITE_API_URL is not set. Create frontend/.env.");
@@ -70,13 +68,30 @@ export async function requestJson(
     );
   }
 
-  const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
     throw new ApiError(
       response.status,
       errorMessage(body, response.status),
       fieldIssues(body),
     );
   }
+  return response;
+}
+
+export async function requestJson(
+  path: string,
+  init?: RequestInit,
+): Promise<unknown> {
+  const response = await send(path, init);
+  const body: unknown = await response.json().catch(() => null);
   return body;
+}
+
+export async function requestText(
+  path: string,
+  init?: RequestInit,
+): Promise<string> {
+  const response = await send(path, init);
+  return response.text();
 }
