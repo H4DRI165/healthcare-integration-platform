@@ -6,7 +6,7 @@ import { LogsPage } from "./pages/LogsPage";
 import { PatientDetailPage } from "./pages/PatientDetailPage";
 import { PatientFormPage } from "./pages/PatientFormPage";
 import { PatientsPage } from "./pages/PatientsPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 
 export function App() {
   return (
@@ -20,7 +20,7 @@ export function App() {
         <Route path="imaging" element={<ImagingPage />} />
         <Route path="logs" element={<LogsPage />} />
         <Route path="hl7" element={<Hl7Page />} />
-        <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

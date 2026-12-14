@@ -14,6 +14,7 @@ Version 0.11 | 14 December 2026 | Current phase: Phase 6 (end-to-end integration
 | `05-engineering-guide.md` | SDLC process, environment, Git workflow, conventions, dependencies, definition of done |
 | `06-learning-notes.md` | What was learned about each standard |
 | `07-end-to-end-checklist.md` | Manual checklist for the end-to-end scenario |
+| `08-frontend-smoke-checklist.md` | Manual smoke checks for the dashboard |
 | `CHANGELOG.md` | One entry per tagged release |
 
 The root `README.md` is separate. It is a stub in Phase 1 and written in full in Phase 8.
