@@ -7,7 +7,7 @@ import type { ImagingStudy, ImagingStudyInput } from "./imaging-study.js";
 // SQL only. No business rules here (docs/02, section 3).
 export interface ImagingStudiesRepository {
   list(): Promise<ImagingStudy[]>;
-    findById(id: number): Promise<ImagingStudy | null>;
+  findById(id: number): Promise<ImagingStudy | null>;
   listByPatient(patientId: number): Promise<ImagingStudy[]>;
   create(input: ImagingStudyInput): Promise<ImagingStudy>;
 }
@@ -75,7 +75,7 @@ export function createImagingStudiesRepository(
       return result.rows.map(toImagingStudy);
     },
 
-        async listByPatient(patientId) {
+    async listByPatient(patientId) {
       const result = await pool.query<ImagingStudyRow>(
         `SELECT ${COLUMNS} FROM imaging_studies
          WHERE patient_id = $1

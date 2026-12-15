@@ -30,7 +30,7 @@ export interface AppServices {
   patientsFhir: PatientsService;
   // The HL7 module also logs itself and must not reuse the FHIR wrapper.
   patientsRaw: PatientsService;
-    observations: ObservationsService;
+  observations: ObservationsService;
   // Unlogged, for dashboard reads.
   observationsRaw: ObservationsService;
   studies: ImagingStudiesService;
@@ -54,7 +54,7 @@ export function createApp(
   app.use("/fhir", express.json({ type: "application/fhir+json" }));
 
   app.use("/api", createHealthRouter(db));
-    app.use("/api/patients", createPatientsRouter(services.patients));
+  app.use("/api/patients", createPatientsRouter(services.patients));
   app.use(
     "/api/patients",
     createPatientObservationsRouter(services.observationsRaw),

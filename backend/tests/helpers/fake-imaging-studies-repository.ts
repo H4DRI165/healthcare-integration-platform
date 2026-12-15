@@ -8,7 +8,7 @@ export function createFakeImagingStudiesRepository(): ImagingStudiesRepository {
   let nextId = 1;
 
   return {
-        list: () => Promise.resolve([...rows.values()]),
+    list: () => Promise.resolve([...rows.values()]),
 
     listByPatient: (patientId) =>
       Promise.resolve(
