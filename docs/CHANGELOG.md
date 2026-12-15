@@ -19,6 +19,8 @@ Phase 8: testing, documentation and release.
 
 ### Fixed
 - Stray duplicated comment in `observation-validator.ts`.
+- Lockfiles regenerated so the platform binaries that Vitest needs are listed. A fresh `npm install` could not start `npm test` on Windows.
+- README installs with `npm ci`, which keeps the lockfile unchanged.
 
 ## v0.7.0 - 2026-12-14
 
