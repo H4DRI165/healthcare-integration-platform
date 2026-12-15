@@ -99,10 +99,12 @@ Edit `backend/.env`. Replace `CHANGE_ME` with your PostgreSQL password. If the p
 Then:
 
 ```powershell
-npm install
+npm ci
 npm run migrate
 npm run dev
 ```
+
+Use `npm ci`, not `npm install`. It installs exactly what `package-lock.json` lists. `npm install` can rewrite the lockfile and drop the platform binaries that Vitest needs on Windows.
 
 The API runs at `http://127.0.0.1:3000`. Check `http://127.0.0.1:3000/api/health`. Expect `{"status":"ok","database":"ok"}`.
 
@@ -113,7 +115,7 @@ In a second terminal:
 ```powershell
 cd frontend
 Copy-Item .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
@@ -187,6 +189,8 @@ npm run format:check
 ```
 
 `npm run coverage` enforces 80 percent line coverage per file on the parsers and validators.
+
+If you ran `npm install` and `npm test` fails with "Cannot find native binding", run `git checkout package-lock.json`, delete `node_modules`, and run `npm ci`.
 
 Frontend, from `frontend/`:
 
