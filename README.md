@@ -6,7 +6,7 @@ A small full-stack learning project that shows how a registration system, a clin
 
 ## Status
 
-Feature complete. All Must and Should requirements are implemented and tested. The v1.0.0 release is in preparation. See [docs/CHANGELOG.md](docs/CHANGELOG.md) and [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md).
+Version 1.0.0. All Must and Should requirements are implemented and tested. See [docs/CHANGELOG.md](docs/CHANGELOG.md) and [docs/00-index-and-roadmap.md](docs/00-index-and-roadmap.md).
 
 ## What it does
 
