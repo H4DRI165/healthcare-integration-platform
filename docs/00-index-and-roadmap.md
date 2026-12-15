@@ -174,7 +174,7 @@ Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 8.1 | Coverage and lint pass; add missing tests | Medium | Not started | Parsers and validators at 80 percent or more; lint clean |
+| 8.1 | Coverage and lint pass; add missing tests | Medium | Done | Parsers and validators at 80 percent or more; lint clean |
 | 8.2 | Export and tidy the Postman collection and environment | Easy | Not started | Files saved in `postman/` and run with no manual edits |
 | 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Not started | No document describes something that no longer exists |
 | 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Not started | README is complete |
