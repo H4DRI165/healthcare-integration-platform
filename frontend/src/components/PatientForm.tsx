@@ -46,7 +46,13 @@ export function PatientForm({ id, initial }: Props) {
 
   function issueFor(name: keyof PatientValues) {
     const issue = issues.find((item) => item.field === name);
-    return issue && <span className="error">{issue.message}</span>;
+    return (
+      issue && (
+        <span id={`issue-${name}`} className="field-error">
+          {issue.message}
+        </span>
+      )
+    );
   }
 
   return (
@@ -58,16 +64,23 @@ export function PatientForm({ id, initial }: Props) {
       }}
     >
       {error !== "" && (
-        <p className="error" role="alert">
+        <p className="form-error" role="alert">
           {error}
         </p>
       )}
       {TEXT_FIELDS.map((field) => (
-        <label key={field.name}>
+        <label key={field.name} htmlFor={`patient-${field.name}`}>
           {field.label}
           <input
+            id={`patient-${field.name}`}
             type={field.type}
             value={values[field.name]}
+            aria-invalid={issues.some((item) => item.field === field.name)}
+            aria-describedby={
+              issues.some((item) => item.field === field.name)
+                ? `issue-${field.name}`
+                : undefined
+            }
             onChange={(event) => {
               change(field.name, event.target.value);
             }}
@@ -75,10 +88,17 @@ export function PatientForm({ id, initial }: Props) {
           {issueFor(field.name)}
         </label>
       ))}
-      <label>
+      <label htmlFor="patient-gender">
         Gender
         <select
+          id="patient-gender"
           value={values.gender}
+          aria-invalid={issues.some((item) => item.field === "gender")}
+          aria-describedby={
+            issues.some((item) => item.field === "gender")
+              ? "issue-gender"
+              : undefined
+          }
           onChange={(event) => {
             change("gender", event.target.value);
           }}

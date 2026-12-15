@@ -58,9 +58,13 @@ export function StudyUpload({ onUploaded }: { onUploaded: () => void }) {
           {uploading ? "Uploading" : "Upload study"}
         </button>
       </div>
-      {message !== "" && <p role="status">{message}</p>}
+      {message !== "" && (
+        <p className="state state-success" role="status">
+          {message}
+        </p>
+      )}
       {error !== "" && (
-        <p className="error" role="alert">
+        <p className="state state-error" role="alert">
           {error}
         </p>
       )}

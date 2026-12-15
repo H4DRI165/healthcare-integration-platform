@@ -3,26 +3,23 @@ import { Link } from "react-router-dom";
 import { isRecord } from "../api/client";
 import { listStudies } from "../api/studies";
 import type { Study } from "../api/studies";
+import { PageHeader } from "../components/PageHeader";
 import { StudyUpload } from "../components/StudyUpload";
 import { useLoad } from "../hooks/useLoad";
 
-// Names for the tags the API extracts (docs/03, section 3.3).
 const TAG_NAMES: Record<string, string> = {
-  "00080020": "StudyDate",
+  "00080020": "Study date",
   "00080060": "Modality",
-  "00081030": "StudyDescription",
-  "00100010": "PatientName",
-  "00100020": "PatientID",
-  "00100030": "PatientBirthDate",
-  "00100040": "PatientSex",
-  "0020000D": "StudyInstanceUID",
+  "00081030": "Description",
+  "00100010": "Patient name",
+  "00100020": "Patient ID",
+  "00100030": "Birth date",
+  "00100040": "Patient sex",
+  "0020000D": "Study instance UID",
 };
 
-// A DCMTK element is { vr, Value: [...] }; person names are objects.
 function tagValue(element: unknown): string {
-  if (!isRecord(element) || !Array.isArray(element.Value)) {
-    return "Empty";
-  }
+  if (!isRecord(element) || !Array.isArray(element.Value)) return "Empty";
   return element.Value.map((value: unknown) =>
     isRecord(value) ? String(value.Alphabetic) : String(value),
   ).join(", ");
@@ -30,11 +27,11 @@ function tagValue(element: unknown): string {
 
 function Metadata({ metadata }: { metadata: Study["metadata"] }) {
   return (
-    <details>
-      <summary>Show tags</summary>
-      <dl className="facts">
+    <details className="metadata-details">
+      <summary>View tags</summary>
+      <dl className="facts metadata-facts">
         {Object.entries(metadata).map(([tag, element]) => (
-          <div key={tag} className="facts-row">
+          <div key={tag}>
             <dt>{TAG_NAMES[tag] ?? tag}</dt>
             <dd>{tagValue(element)}</dd>
           </div>
@@ -46,30 +43,34 @@ function Metadata({ metadata }: { metadata: Study["metadata"] }) {
 
 function StudyList() {
   const studies = useLoad(listStudies);
-
-  if (studies.kind === "loading") {
-    return <p role="status">Loading studies</p>;
-  }
-  if (studies.kind === "error") {
+  if (studies.kind === "loading")
     return (
-      <p className="error" role="alert">
+      <p className="state" role="status">
+        Loading imaging studies…
+      </p>
+    );
+  if (studies.kind === "error")
+    return (
+      <p className="state state-error" role="alert">
         {studies.message}
       </p>
     );
-  }
-  if (studies.data.length === 0) {
-    return <p>No studies yet. Upload a DICOM file above.</p>;
-  }
+  if (studies.data.length === 0)
+    return (
+      <p className="empty-state">
+        No imaging studies yet. Upload a DICOM file to begin.
+      </p>
+    );
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Patient</th>
-            <th>Date</th>
+            <th>Patient association</th>
+            <th>Study date</th>
             <th>Modality</th>
             <th>Description</th>
-            <th>Metadata</th>
+            <th>Study metadata</th>
           </tr>
         </thead>
         <tbody>
@@ -77,11 +78,14 @@ function StudyList() {
             <tr key={study.id}>
               <td>
                 {study.patientId === null ? (
-                  <span className="error">
-                    Not linked ({study.dicomPatientId ?? "no PatientID"})
+                  <span className="status-badge status-warning">
+                    Not linked · {study.dicomPatientId ?? "no PatientID"}
                   </span>
                 ) : (
-                  <Link to={`/patients/${String(study.patientId)}`}>
+                  <Link
+                    className="mrn-link"
+                    to={`/patients/${String(study.patientId)}`}
+                  >
                     {study.dicomPatientId ?? "View patient"}
                   </Link>
                 )}
@@ -101,21 +105,41 @@ function StudyList() {
 }
 
 export function ImagingPage() {
-  // A new key remounts the list, which loads it again after an upload.
   const [version, setVersion] = useState(0);
-
   return (
     <>
-      <h1>
-        Imaging studies <span className="tag tag-dicom">DICOM</span>
-      </h1>
-      <StudyUpload
-        onUploaded={() => {
-          setVersion((current) => current + 1);
-        }}
+      <PageHeader
+        eyebrow="IMAGING INTEROPERABILITY"
+        title="Imaging studies"
+        description="Review DICOM studies, patient linkage and extracted study metadata."
       />
-      <h2>Stored studies</h2>
-      <StudyList key={version} />
+      <section className="panel upload-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">DICOM INGESTION</p>
+            <h2>Upload a study</h2>
+          </div>
+          <span className="source-tag tag-dicom">DICOM</span>
+        </div>
+        <p className="panel-copy">
+          Metadata is extracted and matched to a patient using the DICOM Patient
+          ID and MRN.
+        </p>
+        <StudyUpload
+          onUploaded={() => {
+            setVersion((current) => current + 1);
+          }}
+        />
+      </section>
+      <section className="panel data-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">ARCHIVE</p>
+            <h2>Stored studies</h2>
+          </div>
+        </div>
+        <StudyList key={version} />
+      </section>
     </>
   );
 }

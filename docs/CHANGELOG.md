@@ -2,6 +2,14 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
+## Unreleased
+
+### Changed
+- ADR-014: refresh the dashboard visual design while preserving its routes, API contracts, dependencies and frontend architecture.
+- Redesigned the application shell, patient workflows, detail view, imaging, integration logs and HL7 message workbench with shared design tokens and responsive layouts.
+- Added client-side patient directory search and accessible form validation descriptions.
+- Improved typography, muted-text contrast, control boundaries, focus indicators and touch target sizes across the frontend; kept dark technical editors readable.
+
 ## v1.0.0 - 2026-12-15
 
 Phase 8: testing, documentation and release. First complete release: every Must and Should requirement is implemented and tested.

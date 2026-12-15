@@ -193,6 +193,7 @@ Each record states the decision and its consequence. All records below were appr
 | ADR-011 | Vite for the React build, Vitest and Supertest for backend tests (amended 15 December 2026: the frontend has no automated tests and is checked with the manual smoke checklist) | One test runner is enough for the backend. Frontend tests would add a browser-like test environment and extra dependencies (NFR-09) for a thin dashboard. Consequence: frontend regressions are caught only by the manual checklist. | Accepted |
 | ADR-012 | `tsx` for running TypeScript in development and `tsc` for production builds | Simple and fast; no extra build tool. | Accepted |
 | ADR-013 | Add `GET /api/patients/{id}/observations` and `GET /api/imaging-studies?patientId=` for the dashboard (approved 14 December 2026) | The frontend stays on `/api`. Calling `/fhir` would write a log row on every page view. These reads are not logged. | Accepted |
+| ADR-014 | Redesign the existing dashboard presentation without changing routes, API contracts, dependencies or frontend architecture | The v1 dashboard meets its functional goals, but the visual redesign was deferred at release. A cohesive responsive shell and shared visual tokens improve readability and operational clarity while retaining the existing React, TypeScript, Router and plain CSS stack. | Accepted |
 
 ## 9. Security and privacy notes
 
