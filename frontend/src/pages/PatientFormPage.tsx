@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { getPatient } from "../api/patients";
 import { PatientForm } from "../components/PatientForm";
+import { PageHeader } from "../components/PageHeader";
 import { useLoad } from "../hooks/useLoad";
 
 const EMPTY = {
@@ -20,11 +21,15 @@ function EditPatient({ id }: { id: string }) {
   const patient = useLoad(load);
 
   if (patient.kind === "loading") {
-    return <p role="status">Loading patient</p>;
+    return (
+      <p className="state" role="status">
+        Loading patient record…
+      </p>
+    );
   }
   if (patient.kind === "error") {
     return (
-      <p className="error" role="alert">
+      <p className="state state-error" role="alert">
         {patient.message}
       </p>
     );
@@ -37,11 +42,23 @@ export function PatientFormPage() {
 
   return (
     <>
-      <h1>{id === undefined ? "Add patient" : "Edit patient"}</h1>
+      <PageHeader
+        eyebrow="PATIENT REGISTRY"
+        title={id === undefined ? "Register patient" : "Edit patient"}
+        description={
+          id === undefined
+            ? "Create a patient identity for use across integrations."
+            : "Update demographic details for this patient record."
+        }
+      />
       {id === undefined ? (
-        <PatientForm initial={EMPTY} />
+        <section className="panel form-panel">
+          <PatientForm initial={EMPTY} />
+        </section>
       ) : (
-        <EditPatient key={id} id={id} />
+        <section className="panel form-panel">
+          <EditPatient key={id} id={id} />
+        </section>
       )}
     </>
   );

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { listLogs } from "../api/logs";
 import type { LogFilter } from "../api/logs";
+import { PageHeader } from "../components/PageHeader";
 import { useLoad } from "../hooks/useLoad";
 
 const SOURCES = ["API", "FHIR", "HL7V2", "DICOM"];
@@ -15,17 +16,21 @@ function LogTable({ source, status }: LogFilter) {
   const logs = useLoad(load);
 
   if (logs.kind === "loading") {
-    return <p role="status">Loading log</p>;
+    return (
+      <p className="state" role="status">
+        Loading integration events…
+      </p>
+    );
   }
   if (logs.kind === "error") {
     return (
-      <p className="error" role="alert">
+      <p className="state state-error" role="alert">
         {logs.message}
       </p>
     );
   }
   if (logs.data.length === 0) {
-    return <p>No log rows match these filters.</p>;
+    return <p className="empty-state">No log events match these filters.</p>;
   }
   return (
     <div className="table-wrap">
@@ -43,19 +48,32 @@ function LogTable({ source, status }: LogFilter) {
         <tbody>
           {logs.data.map((entry) => (
             <tr key={entry.id}>
-              <td>{entry.createdAt.slice(0, 19).replace("T", " ")}</td>
+              <td className="timestamp">
+                <time dateTime={entry.createdAt}>
+                  {entry.createdAt.slice(0, 19).replace("T", " ")} UTC
+                </time>
+              </td>
               <td>
-                <span className={`tag tag-${entry.source.toLowerCase()}`}>
+                <span
+                  className={`source-tag tag-${entry.source.toLowerCase()}`}
+                >
                   {entry.source}
                 </span>
               </td>
               <td>{entry.action}</td>
-              <td className={entry.status === "ERROR" ? "error" : undefined}>
-                {entry.status}
+              <td>
+                <span
+                  className={`status-badge ${entry.status === "ERROR" ? "status-error" : "status-success"}`}
+                >
+                  {entry.status}
+                </span>
               </td>
               <td>
                 {entry.patientId !== null && (
-                  <Link to={`/patients/${String(entry.patientId)}`}>
+                  <Link
+                    className="mrn-link"
+                    to={`/patients/${String(entry.patientId)}`}
+                  >
                     {entry.patientId}
                   </Link>
                 )}
@@ -113,36 +131,50 @@ export function LogsPage() {
 
   return (
     <>
-      <h1>Integration log</h1>
-      <div className="filters">
-        <FilterSelect
-          label="Source"
-          value={source}
-          options={SOURCES}
-          onChange={setSource}
-        />
-        <FilterSelect
-          label="Status"
-          value={status}
-          options={STATUSES}
-          onChange={setStatus}
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setVersion((current) => current + 1);
-          }}
-        >
-          Refresh
-        </button>
-      </div>
-      <p>Newest first, up to 100 rows.</p>
-      {/* A new key remounts the table, so it shows loading and fetches again. */}
-      <LogTable
-        key={`${source}-${status}-${String(version)}`}
-        source={source}
-        status={status}
+      <PageHeader
+        eyebrow="OPERATIONS"
+        title="Integration log"
+        description="Inspect recent interoperability activity across connected standards."
       />
+      <section className="panel filters-panel">
+        <div className="filters-heading">
+          <div>
+            <h2>Event filters</h2>
+            <p>Newest first · maximum 100 events</p>
+          </div>
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={() => {
+              setVersion((current) => current + 1);
+            }}
+          >
+            Refresh events
+          </button>
+        </div>
+        <div className="filters">
+          <FilterSelect
+            label="Source"
+            value={source}
+            options={SOURCES}
+            onChange={setSource}
+          />
+          <FilterSelect
+            label="Status"
+            value={status}
+            options={STATUSES}
+            onChange={setStatus}
+          />
+        </div>
+      </section>
+      {/* A new key remounts the table, so it shows loading and fetches again. */}
+      <section className="panel data-panel log-panel">
+        <LogTable
+          key={`${source}-${status}-${String(version)}`}
+          source={source}
+          status={status}
+        />
+      </section>
     </>
   );
 }
