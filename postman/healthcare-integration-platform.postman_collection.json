@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Healthcare Integration Platform",
-    "description": "Phase 4: health, patients, FHIR, HL7 v2 and logs. Run the whole collection in order with the Local environment. Synthetic data only.",
+        "description": "Health, patients, FHIR, HL7 v2, DICOM and logs. Run the whole collection in order with the Local environment. Safe to rerun. For the end-to-end scenario use e2e-scenario.postman_collection.json on a clean database. Synthetic data only.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

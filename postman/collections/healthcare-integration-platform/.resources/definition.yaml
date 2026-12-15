@@ -1,3 +1,0 @@
-$kind: collection
-name: Healthcare Integration Platform
-description: 'Phase 4: health, patients, FHIR, HL7 v2 and logs. Run the whole collection in order with the Local environment. Synthetic data only.'

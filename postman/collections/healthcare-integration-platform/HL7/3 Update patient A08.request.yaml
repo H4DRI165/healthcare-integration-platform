@@ -1,22 +1,0 @@
-$kind: http-request
-name: '3 Update patient A08'
-method: POST
-url: '{{baseUrl}}/api/hl7/messages'
-order: 3000
-headers:
-  - key: Content-Type
-    value: text/plain
-body:
-  type: text
-  content: |-
-    MSH|^~\&|REG|HOSP|HIP|HOSP|20261212091500||ADT^A08|MSG1002|P|2.5PID|1||{{hl7Mrn}}^^^HOSP^MR||Lim^Mei||19900517|FPV1|1|O
-scripts:
-  - type: afterResponse
-    language: text/javascript
-    code: |-
-      pm.test('200 and ACK AA', function () {
-        pm.response.to.have.status(200);
-        const msa = pm.response.text().split(/\r?\n|\r/).find(function (s) { return s.indexOf('MSA|') === 0; });
-        pm.expect(msa).to.include('|AA|');
-        pm.expect(msa).to.include('MSG1002');
-      });
