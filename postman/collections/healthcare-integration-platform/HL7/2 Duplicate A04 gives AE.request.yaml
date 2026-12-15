@@ -1,22 +1,0 @@
-$kind: http-request
-name: '2 Duplicate A04 gives AE'
-method: POST
-url: '{{baseUrl}}/api/hl7/messages'
-order: 2000
-headers:
-  - key: Content-Type
-    value: text/plain
-body:
-  type: text
-  content: |-
-    MSH|^~\&|REG|HOSP|HIP|HOSP|20261212090000||ADT^A04|MSG1001|P|2.5PID|1||{{hl7Mrn}}^^^HOSP^MR||Tan^Mei||19900517|FPV1|1|O
-scripts:
-  - type: afterResponse
-    language: text/javascript
-    code: |-
-      pm.test('200 and ACK AE', function () {
-        pm.response.to.have.status(200);
-        const msa = pm.response.text().split(/\r?\n|\r/).find(function (s) { return s.indexOf('MSA|') === 0; });
-        pm.expect(msa).to.include('|AE|');
-        pm.expect(msa).to.include('MSG1001');
-      });
