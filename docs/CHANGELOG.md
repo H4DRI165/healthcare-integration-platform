@@ -9,6 +9,8 @@ Phase 8: testing, documentation and release.
 ### Added
 - `npm run coverage` with `@vitest/coverage-v8` and an 80 percent per-file line threshold on parsers and validators (NFR-06).
 - ACK structure and the AE rules for HL7 values in `docs/03` section 3.1.
+- Full README with setup, example requests, API summary, screenshots and limitations.
+- Learning notes for Phases 1, 4, 5 and 6 and a portfolio summary in `docs/06`.
 
 ### Changed
 - ADR-011 amended: Vitest and Supertest cover the backend; the frontend is checked with the manual smoke checklist.

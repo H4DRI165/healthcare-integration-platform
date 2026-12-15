@@ -177,8 +177,8 @@ Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02
 | 8.1 | Coverage and lint pass; add missing tests | Medium | Done | Parsers and validators at 80 percent or more; lint clean |
 | 8.2 | Export and tidy the Postman collection and environment | Easy | Done | Files saved in `postman/` and run with no manual edits |
 | 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Done | No document describes something that no longer exists |
-| 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Not started | README is complete |
-| 8.5 | Finish learning notes and write a short portfolio summary | Easy | Not started | Notes cover FHIR, HL7 v2, DICOM and integration |
+| 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Done |
+| 8.5 | Finish learning notes and write a short portfolio summary | Easy | Done |
 | 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Not started | Setup works in 30 minutes or less (NFR-02) |
 | 8.7 | Tag `v1.0.0`, update the changelog, tidy the GitHub repository | Easy | Not started | Release tag exists; Issues and board closed out |
 
@@ -251,6 +251,8 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-15 | 8.1 | | `@vitest/coverage-v8` added and `npm run coverage` configured with an 80 percent per-file line threshold on parsers and validators; overall 97.6 percent lines, lowest file 94.6 percent; lint, typecheck, format check and tests pass | None | None |
 | 2026-12-15 | 8.2 | | Postman collection description updated; duplicate Local View YAML files, empty `collections`, `flows` and `mocks` folders removed; Newman passes | JSON is the only Postman format kept | None |
 | 2026-12-15 | 8.3 | | Docs audited against the code: ACK structure, AE rules, migration 004 and log foreign key behavior added to `docs/03`; ADR-011 amended (no frontend tests); traceability and results updated | Frontend has no automated tests, recorded in ADR-011 | None |
+| 2026-12-15 | 8.4 | | Full README written with setup, example requests, API summary, tests, limitations and the educational-use notice; six dashboard screenshots added to `docs/images/` | None | None |
+| 2026-12-15 | 8.5 | | Learning notes for Phases 1, 4, 5 and 6 and the portfolio summary written in `docs/06`; Phase 4 and 5 notes were deferred from earlier phases by author decision | Notes were drafted from the repo and edited by the author | None |
 
 ## 7. Approval log
 
