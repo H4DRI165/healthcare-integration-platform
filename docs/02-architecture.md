@@ -1,6 +1,6 @@
 # Architecture, Decisions and Security
 
-Version 0.3 | 14 December 2026 | Status: Approved
+Version 0.4 | 15 December 2026 | Status: Approved
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -50,6 +50,7 @@ Within a module, three simple layers apply: a route file (HTTP only), a service 
 ```
 healthcare-integration-platform/
   docs/                  this documentation set (diagrams are inline Mermaid)
+    images/              README and smoke checklist screenshots
   backend/
     src/
       modules/           patients, fhir, hl7v2, dicom, logs
@@ -65,7 +66,7 @@ healthcare-integration-platform/
     hl7/                 hand-written synthetic ADT messages
     fhir/                example Patient and Observation JSON
     dicom/               synthetic sample DICOM files
-  postman/               request collections and the end-to-end scenario
+  postman/               main collection, end-to-end collection and Local environment (JSON, run with Newman)
   README.md
 ```
 
@@ -171,7 +172,7 @@ One error-handling middleware turns known errors (validation, not found, conflic
 
 ## 7. Frontend architecture
 
-A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints.
+A React and TypeScript single-page application built with Vite. React Router provides pages. A small `api` folder holds fetch functions. State is local component state and plain hooks; no state-management library is used. Styling is plain CSS. The frontend only calls the `/api` endpoints, not the `/fhir` endpoints. It has no automated tests; it is checked with `08-frontend-smoke-checklist.md` (ADR-011).
 
 ## 8. Architecture Decision Records
 
@@ -189,7 +190,7 @@ Each record states the decision and its consequence. All records below were appr
 | ADR-008 | HL7 v2 is received through HTTP first; MLLP over TCP is a Could item | Lets the parser be learned and tested without networking. MLLP can be added later without changing the parser. | Accepted |
 | ADR-009 | DICOM files are uploaded over HTTP first; `storescp` is a Could item | Same reasoning as ADR-008. | Accepted |
 | ADR-010 | No authentication | Synthetic data, local use only. The README states that the system must not be exposed to a network or used with real data. | Accepted |
-| ADR-011 | Vite for the React build, Vitest for frontend and backend tests, Supertest for API tests | One test runner for both sides reduces tooling to learn. | Accepted |
+| ADR-011 | Vite for the React build, Vitest and Supertest for backend tests (amended 15 December 2026: the frontend has no automated tests and is checked with the manual smoke checklist) | One test runner is enough for the backend. Frontend tests would add a browser-like test environment and extra dependencies (NFR-09) for a thin dashboard. Consequence: frontend regressions are caught only by the manual checklist. | Accepted |
 | ADR-012 | `tsx` for running TypeScript in development and `tsc` for production builds | Simple and fast; no extra build tool. | Accepted |
 | ADR-013 | Add `GET /api/patients/{id}/observations` and `GET /api/imaging-studies?patientId=` for the dashboard (approved 14 December 2026) | The frontend stays on `/api`. Calling `/fhir` would write a log row on every page view. These reads are not logged. | Accepted |
 

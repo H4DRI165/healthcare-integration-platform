@@ -1,6 +1,6 @@
 # Test Plan and Traceability
 
-Version 0.5 | 14 December 2026 | Status: Approved (results are added as phases complete)
+Version 0.6 | 15 December 2026 | Status: Approved (results are added as phases complete)
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
@@ -12,7 +12,7 @@ Part of the Healthcare Integration Platform documentation set. See `00-index-and
 | Route | Express routes with in-memory repositories | Vitest and Supertest |
 | Integration | Repositories and API against a test PostgreSQL database | Vitest and Supertest |
 | API manual and regression | Request collection in `postman/` | Postman and Newman |
-| Frontend smoke | Each page loads and shows data | Manual checklist; optional component tests |
+| Frontend smoke | Each page loads and shows data | Manual checklist in `08-frontend-smoke-checklist.md`. No automated frontend tests (ADR-011) |
 | End-to-end scenario | The scenario in `01-charter-and-prd.md` section 2.7, from a clean database | `07-end-to-end-checklist.md` and Newman |
 
 ## 2. Test data
@@ -33,7 +33,8 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 | FR-41 | `log-validation`, `logs-route`, `integration/logs-repository`; Postman folder Logs | Passed in Phase 2 |
 | FR-50 to FR-54 | `08-frontend-smoke-checklist.md`; `dashboard-routes` for the ADR-013 routes | Passed in Phase 7 |
 | NFR-02 | Clean-clone test following the README | Pending |
-| NFR-06, NFR-07 | Coverage report and lint output in the final check | Pending |
+| NFR-06 | `npm run coverage` in `backend/`: 80 percent line threshold per file on parsers and validators | Passed in Phase 8: overall 97.6 percent, lowest file 94.6 percent |
+| NFR-07 | `npm run lint` and `npm run typecheck` in `backend/` and `frontend/` | Passed in Phase 8 |
 | End-to-end scenario | `07-end-to-end-checklist.md`; `postman/e2e-scenario.postman_collection.json` | Passed in Phase 6 through the API; dashboard view passed in Phase 7 |
 
 ### Logging audit (sub-phase 6.3)
@@ -65,3 +66,5 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | 2026-12-13 | Phase 5 | Vitest unit, route and integration; lint, typecheck, Prettier; Postman whole collection | All Vitest files; 49 Newman requests | 0 | Includes the 9-request DICOM folder |
 | 2026-12-14 | Phase 6 | Vitest, lint, typecheck, Prettier; end-to-end Newman collection | All Vitest files and scenario requests | 0 | Scenario run from a clean database |
 | 2026-12-14 | Phase 7 | Frontend smoke checklist | 12 checks | 0 | Manual run in the browser |
+| 2026-12-15 | Phase 8.1 | Vitest with coverage, lint, typecheck, Prettier | All Vitest files | 0 | Coverage 97.6 percent lines overall; lowest measured file 94.6 percent |
+| 2026-12-15 | Phase 8.2 | Newman, main Postman collection | All requests | 0 | After removing the Local View YAML copy |
