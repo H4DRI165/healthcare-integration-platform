@@ -79,9 +79,7 @@ export function PatientsPage() {
                   <th>Given name</th>
                   <th>Birth date</th>
                   <th>Gender</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>

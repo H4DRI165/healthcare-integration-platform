@@ -108,7 +108,7 @@ export function Hl7Page() {
           </div>
         </form>
         {error !== "" && (
-          <p className="error" role="alert">
+          <p className="state state-error" role="alert">
             {error}
           </p>
         )}

@@ -256,6 +256,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-15 | 8.7 | | Changelog dated v1.0.0, README status updated, tag `v1.0.0` created, GitHub release published, Issues, milestones and board closed out | UI redesign deferred to a later release | None |
 | 2026-12-15 | 8.6 | | Clean-clone test passed in under 10 minutes; README, tests and dashboard worked on a fresh clone and fresh databases | First runs failed: `npm install` stripped the rolldown platform binding entries from `package-lock.json`, so `npm test` could not start. Lockfiles regenerated (16 binding entries) and README changed to `npm ci` | None |
 | 2026-12-15 | Post-v1 UI redesign | | Redesigned all frontend routes with a shared responsive visual system; patient search and accessible field-error associations added; frontend typecheck, lint and production build pass; live route and interaction review completed | Existing screenshots retained: the integrated browser produced 1440x900 files with only a 938x586 page viewport, leaving blank canvas; no reliable refreshed captures available | None |
+| 2026-12-15 | Post-v1 UI readability audit | | Raised important UI text to 13–15px tokens, improved contrast and focus states, enlarged controls, and reviewed desktop/mobile renderings for all routes; frontend typecheck, lint, build and format check pass | Horizontal scrolling remains intentional for dense data tables on narrow screens | None |
 
 ## 7. Approval log
 
