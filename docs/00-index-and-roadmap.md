@@ -179,7 +179,7 @@ Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02
 | 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Done | No document describes something that no longer exists |
 | 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Done |
 | 8.5 | Finish learning notes and write a short portfolio summary | Easy | Done |
-| 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Not started | Setup works in 30 minutes or less (NFR-02) |
+| 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Done | Setup works in 30 minutes or less (NFR-02) |
 | 8.7 | Tag `v1.0.0`, update the changelog, tidy the GitHub repository | Easy | Not started | Release tag exists; Issues and board closed out |
 
 Exit gate: all success criteria in `01-charter-and-prd.md` are met.
@@ -253,6 +253,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-15 | 8.3 | | Docs audited against the code: ACK structure, AE rules, migration 004 and log foreign key behavior added to `docs/03`; ADR-011 amended (no frontend tests); traceability and results updated | Frontend has no automated tests, recorded in ADR-011 | None |
 | 2026-12-15 | 8.4 | | Full README written with setup, example requests, API summary, tests, limitations and the educational-use notice; six dashboard screenshots added to `docs/images/` | None | None |
 | 2026-12-15 | 8.5 | | Learning notes for Phases 1, 4, 5 and 6 and the portfolio summary written in `docs/06`; Phase 4 and 5 notes were deferred from earlier phases by author decision | Notes were drafted from the repo and edited by the author | None |
+| 2026-12-15 | 8.6 | | Clean-clone test passed in under 10 minutes; README, tests and dashboard worked on a fresh clone and fresh databases | First runs failed: `npm install` stripped the rolldown platform binding entries from `package-lock.json`, so `npm test` could not start. Lockfiles regenerated (16 binding entries) and README changed to `npm ci` | None |
 
 ## 7. Approval log
 

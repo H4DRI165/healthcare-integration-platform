@@ -32,7 +32,7 @@ Each requirement is linked to a test. The Result column is filled in as phases c
 | FR-40 | `fhir-logging`, `hl7-route`, `dicom-route`, `integration-logging`, `integration/nul-character` | Passed in Phase 6: see the logging audit below |
 | FR-41 | `log-validation`, `logs-route`, `integration/logs-repository`; Postman folder Logs | Passed in Phase 2 |
 | FR-50 to FR-54 | `08-frontend-smoke-checklist.md`; `dashboard-routes` for the ADR-013 routes | Passed in Phase 7 |
-| NFR-02 | Clean-clone test following the README | Pending |
+| NFR-02 | Clean-clone test following the README | Passed in Phase 8: setup and run in under 10 minutes on a fresh clone and fresh databases |
 | NFR-06 | `npm run coverage` in `backend/`: 80 percent line threshold per file on parsers and validators | Passed in Phase 8: overall 97.6 percent, lowest file 94.6 percent |
 | NFR-07 | `npm run lint` and `npm run typecheck` in `backend/` and `frontend/` | Passed in Phase 8 |
 | End-to-end scenario | `07-end-to-end-checklist.md`; `postman/e2e-scenario.postman_collection.json` | Passed in Phase 6 through the API; dashboard view passed in Phase 7 |
@@ -68,3 +68,4 @@ A phase's tests are written alongside the code. A phase is complete only when it
 | 2026-12-14 | Phase 7 | Frontend smoke checklist | 12 checks | 0 | Manual run in the browser |
 | 2026-12-15 | Phase 8.1 | Vitest with coverage, lint, typecheck, Prettier | All Vitest files | 0 | Coverage 97.6 percent lines overall; lowest measured file 94.6 percent |
 | 2026-12-15 | Phase 8.2 | Newman, main Postman collection | All requests | 0 | After removing the Local View YAML copy |
+| 2026-12-15 | Phase 8.6 | Clean-clone test following the README | All steps | 0 | Under 10 minutes. First attempt failed: `npm install` rewrote the lockfile and dropped the Vitest platform binaries. README now uses `npm ci` |
