@@ -1,12 +1,12 @@
 # Data Model, API and Integration Mapping
 
-Version 0.3 | 12 December 2026 | Status: Approved
+Version 0.4 | 15 December 2026 | Status: Approved
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
 ## 1. Data model
 
-PostgreSQL, four tables. Table and column names use snake_case. Schema changes are made with numbered SQL scripts kept in `backend/sql/`: migration 001 (patients, integration_logs) in Phase 2, migration 002 (observations) in Phase 3 and migration 003 (imaging_studies) in Phase 5.
+PostgreSQL, four tables. Table and column names use snake_case. Schema changes are made with numbered SQL scripts kept in `backend/sql/`: migration 001 (patients, integration_logs) in Phase 2, migration 002 (observations) in Phase 3 and migration 003 (imaging_studies) and migration 004 (drops an unused index) in Phase 5.
 
 **patients**
 
@@ -60,12 +60,12 @@ PostgreSQL, four tables. Table and column names use snake_case. Schema changes a
 | source | text, not null | API, FHIR, HL7V2 or DICOM. API marks operations made through `/api/patients` and unexpected server errors |
 | action | text, not null | For example PATIENT_CREATE, ADT_A04 |
 | status | text, not null | SUCCESS or ERROR |
-| patient_id | integer, null | Foreign key where known |
+| patient_id | integer, null | Foreign key where known; set to null when that patient is deleted |
 | message | text | Short human-readable result |
 | raw_payload | text | The original message or resource, for debugging |
 | created_at | timestamptz | Default now() |
 
-Relationships: one patient has many observations and many imaging studies; a log record may reference one patient. Deleting a patient that has observations or studies is blocked.
+Relationships: one patient has many observations and many imaging studies; a log record may reference one patient. Deleting a patient that has observations or studies is blocked. Deleting a patient that only has log records is allowed; the log records stay and their `patient_id` becomes null.
 
 ## 2. API specification
 
@@ -117,13 +117,15 @@ Standard JSON error body: `{ "error": { "code": "VALIDATION_ERROR", "message": "
 | PID-8 | Administrative sex: M, F, O, U | patients.gender: male, female, other, unknown |
 | PV1-2 | Patient class (for example I, O) | Stored in the log message only; the application has no visit table |
 
-Rules: ADT^A04 with an MRN that already exists returns ACK AE. ADT^A08 with an unknown MRN returns ACK AE. A message that is not ADT^A04 or ADT^A08, or that lacks MSH or PID, returns AR. A message containing a NUL character also returns AR. Segments are separated by carriage return; the parser also accepts line feed so that sample files edited on Windows still work.
+Rules: ADT^A04 with an MRN that already exists returns ACK AE. ADT^A08 with an unknown MRN returns ACK AE. A message that is not ADT^A04 or ADT^A08, or that lacks MSH or PID, returns AR. A message containing a NUL character also returns AR. A message whose values cannot be applied returns AE: PID-7 is not a real YYYYMMDD date, PID-8 is not M, F, O or U, or the MRN, family name or given name is missing. Segments are separated by carriage return; the parser also accepts line feed so that sample files edited on Windows still work.
+
+**ACK message.** The reply is two segments, MSH and MSA, separated by carriage return. MSH-3 to MSH-6 are the inbound MSH-5, MSH-6, MSH-3 and MSH-4 (sender and receiver swapped; `HIP` and `SENDER` when missing). MSH-7 is the time of the reply. MSH-9 is `ACK^{trigger event}`, or plain `ACK` when the trigger is unknown. MSH-10 is a generated id. MSH-12 echoes the inbound version, default 2.5. MSA-1 is AA, AE or AR, MSA-2 is the inbound MSH-10 and MSA-3 is a short text in which pipes, carets, tildes, backslashes and line breaks are replaced by spaces.
 
 ### 3.2 FHIR validation rules (deliberately simple)
 
 **Patient** must have: `resourceType` equal to `Patient`; at least one `identifier` with a `value` (used as MRN); at least one `name` with `family` and at least one `given`; `gender` in male, female, other, unknown; `birthDate` as YYYY-MM-DD.
 
-**Observation** must have: `resourceType` equal to `Observation`; `status`; `code.coding[0]` with `system` and `code`; `subject.reference` in the form `Patient/{id}` that points to an existing patient; and either `valueQuantity` (value and unit) or `valueString`. `effectiveDateTime` is optional; when given it is YYYY-MM-DD or a date-time with seconds and a timezone. `/fhir` accepts `application/json` and `application/fhir+json`. The HL7 endpoint accepts `text/plain`, `application/hl7-v2`, `application/hl7-v2+er7` and `x-application/hl7-v2+er7`.
+**Observation** must have: `resourceType` equal to `Observation`; `status`; `code.coding[0]` with `system` and `code`; `subject.reference` in the form `Patient/{id}` that points to an existing patient; and exactly one of `valueQuantity` (value and unit) or `valueString`. `effectiveDateTime` is optional; when given it is YYYY-MM-DD or a date-time with seconds and a timezone. `/fhir` accepts `application/json` and `application/fhir+json`. The HL7 endpoint accepts `text/plain`, `application/hl7-v2`, `application/hl7-v2+er7` and `x-application/hl7-v2+er7`.
 
 These rules are a learning subset. They are not full FHIR profile validation (ADR-006).
 

@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.12 | 14 December 2026 | Current phase: Phase 7 (frontend dashboard) done, Phase 8 next
+Version 0.13 | 15 December 2026 | Current phase: Phase 8 (testing, documentation and release) in progress
 
 ## 1. Document index
 
@@ -49,7 +49,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Done |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Done |
-| 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Not started |
+| 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | In progress |
 
 Total estimate: about 83 to 134 hours. Order of phases 3, 4 and 5 is approved as FHIR, then HL7 v2, then DICOM.
 
@@ -174,9 +174,9 @@ Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02
 
 | ID | Sub-phase | Difficulty | Status | Done when |
 |---|---|---|---|---|
-| 8.1 | Coverage and lint pass; add missing tests | Medium | Not started | Parsers and validators at 80 percent or more; lint clean |
+| 8.1 | Coverage and lint pass; add missing tests | Medium | Done | Parsers and validators at 80 percent or more; lint clean |
 | 8.2 | Export and tidy the Postman collection and environment | Easy | Done | Files saved in `postman/` and run with no manual edits |
-| 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Not started | No document describes something that no longer exists |
+| 8.3 | Finalize all `docs/` files; update traceability with real results | Medium | Done | No document describes something that no longer exists |
 | 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Not started | README is complete |
 | 8.5 | Finish learning notes and write a short portfolio summary | Easy | Not started | Notes cover FHIR, HL7 v2, DICOM and integration |
 | 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Not started | Setup works in 30 minutes or less (NFR-02) |
@@ -248,6 +248,9 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-13 | 5.7 and Phase 5 closeout | | `POST /api/dicom/upload`, imaging study list and get, upload logging, route and PostgreSQL tests, Postman DICOM folder; format, lint, typecheck, tests and Newman pass | Migration 004 dropped the unused `dicom_patient_id` index; 413 on `/fhir` and HL7 is still not logged (Phase 6) | None |
 | 2026-12-14 | 6.1 to 6.5 | | End-to-end scenario passes from a clean database; rejected requests, date validation, content types and NUL input fixed; architecture and traceability updated | Scenario step 6 is verified through the API until the dashboard exists | None |
 | 2026-12-14 | 7.1 to 7.7 | | React dashboard for patients, imaging, log and HL7 send; two dashboard read routes (ADR-013); 12 smoke checks passed | The frontend has no automated tests | None |
+| 2026-12-15 | 8.1 | | `@vitest/coverage-v8` added and `npm run coverage` configured with an 80 percent per-file line threshold on parsers and validators; overall 97.6 percent lines, lowest file 94.6 percent; lint, typecheck, format check and tests pass | None | None |
+| 2026-12-15 | 8.2 | | Postman collection description updated; duplicate Local View YAML files, empty `collections`, `flows` and `mocks` folders removed; Newman passes | JSON is the only Postman format kept | None |
+| 2026-12-15 | 8.3 | | Docs audited against the code: ACK structure, AE rules, migration 004 and log foreign key behavior added to `docs/03`; ADR-011 amended (no frontend tests); traceability and results updated | Frontend has no automated tests, recorded in ADR-011 | None |
 
 ## 7. Approval log
 
@@ -272,3 +275,5 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-14 | Phase 6 exit gate (tag `v0.6.0`) | Approved |
 | 2026-12-14 | Start of Phase 7 | Approved |
 | 2026-12-14 | Phase 7 exit gate (tag `v0.7.0`) | Approved |
+| 2026-12-15 | Start of Phase 8 | Approved |
+| 2026-12-15 | Amend ADR-011: Vitest and Supertest cover the backend only; the frontend uses the manual smoke checklist | Approved |

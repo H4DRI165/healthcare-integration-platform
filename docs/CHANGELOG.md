@@ -2,6 +2,22 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
+## Unreleased
+
+Phase 8: testing, documentation and release.
+
+### Added
+- `npm run coverage` with `@vitest/coverage-v8` and an 80 percent per-file line threshold on parsers and validators (NFR-06).
+- ACK structure and the AE rules for HL7 values in `docs/03` section 3.1.
+
+### Changed
+- ADR-011 amended: Vitest and Supertest cover the backend; the frontend is checked with the manual smoke checklist.
+- Removed the duplicate Postman Local View YAML files; the JSON collections are the only format. Collection description updated.
+- `docs/03` documents migration 004, the log foreign key behavior on patient delete and the exactly-one-value Observation rule.
+
+### Fixed
+- Stray duplicated comment in `observation-validator.ts`.
+
 ## v0.7.0 - 2026-12-14
 
 Phase 7: frontend dashboard.

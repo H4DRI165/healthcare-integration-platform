@@ -1,6 +1,6 @@
 # Learning Notes
 
-Version 0.3 | 11 December 2026 | Status: In progress (Phase 3 started)
+Version 0.4 | 15 December 2026 | Status: In progress (Phase 1 and Phase 4 to 7 notes are written in sub-phase 8.5)
 
 Part of the Healthcare Integration Platform documentation set. See `00-index-and-roadmap.md` for the index.
 
