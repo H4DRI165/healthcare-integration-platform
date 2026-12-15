@@ -1,6 +1,6 @@
 # Documentation Index, Roadmap and Progress Tracker
 
-Version 0.13 | 15 December 2026 | Current phase: Phase 8 (testing, documentation and release) in progress
+Version 0.14 | 15 December 2026 | Current phase: Phase 8 done, v1.0.0 released
 
 ## 1. Document index
 
@@ -49,7 +49,7 @@ In GitHub the same information is kept as a Project board (one card per sub-phas
 | 5 | DICOM and DCMTK integration | Hard | 7 | 14 to 22 | `v0.5.0` | Done |
 | 6 | End-to-end integration | Medium | 5 | 6 to 10 | `v0.6.0` | Done |
 | 7 | Frontend dashboard | Medium | 7 | 14 to 22 | `v0.7.0` | Done |
-| 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | In progress |
+| 8 | Testing, documentation and release | Medium | 7 | 10 to 16 | `v1.0.0` | Done |
 
 Total estimate: about 83 to 134 hours. Order of phases 3, 4 and 5 is approved as FHIR, then HL7 v2, then DICOM.
 
@@ -180,7 +180,7 @@ Goal: a clean, documented, portfolio-ready release. Requirements covered: NFR-02
 | 8.4 | Write the full README with screenshots, setup, limitations and the educational-use notice | Medium | Done |
 | 8.5 | Finish learning notes and write a short portfolio summary | Easy | Done |
 | 8.6 | Clean-clone test: follow the README from scratch on a fresh folder and database | Medium | Done | Setup works in 30 minutes or less (NFR-02) |
-| 8.7 | Tag `v1.0.0`, update the changelog, tidy the GitHub repository | Easy | Not started | Release tag exists; Issues and board closed out |
+| 8.7 | Tag `v1.0.0`, update the changelog, tidy the GitHub repository | Easy | Done |
 
 Exit gate: all success criteria in `01-charter-and-prd.md` are met.
 
@@ -253,6 +253,7 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-15 | 8.3 | | Docs audited against the code: ACK structure, AE rules, migration 004 and log foreign key behavior added to `docs/03`; ADR-011 amended (no frontend tests); traceability and results updated | Frontend has no automated tests, recorded in ADR-011 | None |
 | 2026-12-15 | 8.4 | | Full README written with setup, example requests, API summary, tests, limitations and the educational-use notice; six dashboard screenshots added to `docs/images/` | None | None |
 | 2026-12-15 | 8.5 | | Learning notes for Phases 1, 4, 5 and 6 and the portfolio summary written in `docs/06`; Phase 4 and 5 notes were deferred from earlier phases by author decision | Notes were drafted from the repo and edited by the author | None |
+| 2026-12-15 | 8.7 | | Changelog dated v1.0.0, README status updated, tag `v1.0.0` created, GitHub release published, Issues, milestones and board closed out | UI redesign deferred to a later release | None |
 | 2026-12-15 | 8.6 | | Clean-clone test passed in under 10 minutes; README, tests and dashboard worked on a fresh clone and fresh databases | First runs failed: `npm install` stripped the rolldown platform binding entries from `package-lock.json`, so `npm test` could not start. Lockfiles regenerated (16 binding entries) and README changed to `npm ci` | None |
 
 ## 7. Approval log
@@ -280,3 +281,4 @@ One row is added at the end of each working session. Record hours spent, what wa
 | 2026-12-14 | Phase 7 exit gate (tag `v0.7.0`) | Approved |
 | 2026-12-15 | Start of Phase 8 | Approved |
 | 2026-12-15 | Amend ADR-011: Vitest and Supertest cover the backend only; the frontend uses the manual smoke checklist | Approved |
+| 2026-12-15 | Phase 8 exit gate (tag `v1.0.0`) | Approved |

@@ -2,9 +2,9 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
-## Unreleased
+## v1.0.0 - 2026-12-15
 
-Phase 8: testing, documentation and release.
+Phase 8: testing, documentation and release. First complete release: every Must and Should requirement is implemented and tested.
 
 ### Added
 - `npm run coverage` with `@vitest/coverage-v8` and an 80 percent per-file line threshold on parsers and validators (NFR-06).
