@@ -251,5 +251,6 @@ Each backend module has a route file (HTTP only), a service file (business rules
 - DICOM: files arrive by HTTP upload, not by DICOM network protocol. Only eight tags are mapped. Pixel data is not processed or viewed.
 - Raw message payloads are stored in clear text in the log table. Real systems would not do that.
 - The frontend has no automated tests.
+- Accepted DICOM files stay in `STORAGE_DIR` (default `backend/storage`) and are never deleted automatically. To clean up, stop the API, delete the files in that folder, and clear `imaging_studies` (see the reset steps in `docs/07-end-to-end-checklist.md`).
 
 Planned stretch items after 1.0: HL7 v2 over MLLP (FR-24) and DICOM receive with `storescp` (FR-35).

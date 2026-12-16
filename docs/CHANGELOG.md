@@ -2,7 +2,8 @@
 
 All notable changes to the Healthcare Integration Platform are recorded here, one entry per tagged release. The format follows the idea of Keep a Changelog: newest first, grouped as Added, Changed, Fixed.
 
-## Unreleased
+### Fixed
+- Test database guard now compares database names and checks `current_database()` before migrate and truncate.
 
 ### Changed
 - ADR-014: refresh the dashboard visual design while preserving its routes, API contracts, dependencies and frontend architecture.

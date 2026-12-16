@@ -15,6 +15,7 @@ cd backend
 npm run migrate
 npm run dev
 ```
+Also delete the files in `backend/storage`, so stored DICOM copies match the empty `imaging_studies` table.
 
 ## Run
 
